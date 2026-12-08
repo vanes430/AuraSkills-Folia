@@ -32,13 +32,9 @@ public class MovementSpeedTrait extends TraitImpl {
 
     @Override
     protected void reload(Player player, Trait trait) {
-        if (plugin.getScheduler().isFolia()) {
-            plugin.getScheduler().executeAtEntity(player, (task) -> {
-                reloadWalkSpeed(player, trait);
-            });
-        } else {
+        player.getScheduler().run(plugin, (task) -> {
             reloadWalkSpeed(player, trait);
-        }
+        }, null);
     }
 
     private void reloadWalkSpeed(Player player, Trait trait) {

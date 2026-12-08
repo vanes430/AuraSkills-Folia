@@ -200,7 +200,7 @@ public class BossBarManager implements Listener {
         if (!animateProgress) {  // If the config option is disabled, immediately show new progress
             bossBar.progress(progressNew);
         } else {  // Update the progress later to display its animation from progressOld to progressNew
-            plugin.getScheduler().scheduleAtEntity(player, () -> bossBar.progress(progressNew), 2 * 50, TimeUnit.MILLISECONDS);
+            player.getScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> bossBar.progress(progressNew))).run(), null, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(2 * 50) / 50L));
         }
         AdventureUtil.showBossBar(player, bossBar, plugin.getAudiences());
 
@@ -219,7 +219,7 @@ public class BossBarManager implements Listener {
         if (!animateProgress) {  // Update boss bar progress immediately
             bossBar.progress(progress);
         } else {  // Update progress later, so the player sees the animation from previous progress (from reused boss bar) to new
-            plugin.getScheduler().scheduleAtEntity(player, () -> bossBar.progress(progress), 2 * 50, TimeUnit.MILLISECONDS);
+            player.getScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> bossBar.progress(progress))).run(), null, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(2 * 50) / 50L));
         }
         bossBar.name(name); // Update the boss bar to the new text value
         bossBar.color(getColor(skill));
@@ -291,7 +291,7 @@ public class BossBarManager implements Listener {
     private void scheduleHide(UUID playerId, Skill skill, BossBar bossBar) {
         if (mode.equals("single")) {
             final int currentAction = singleCurrentActions.get(playerId);
-            plugin.getScheduler().scheduleSync(() -> {
+            Bukkit.getGlobalRegionScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> {
                 if (!mode.equals("single")) {
                     return;
                 }
@@ -305,7 +305,7 @@ public class BossBarManager implements Listener {
                     }
                 }
                 singleCheckCurrentActions.remove(playerId);
-            }, stayTime * 50L, TimeUnit.MILLISECONDS);
+            })).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(stayTime * 50L) / 50L));
         } else {
             Map<Skill, Integer> multiCurrentActions = currentActions.get(playerId);
             if (multiCurrentActions == null) {
@@ -313,7 +313,7 @@ public class BossBarManager implements Listener {
             }
             final int currentAction = multiCurrentActions.get(skill);
 
-            plugin.getScheduler().scheduleSync(() -> {
+            Bukkit.getGlobalRegionScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> {
                 if (mode.equals("single")) {
                     return;
                 }
@@ -331,7 +331,7 @@ public class BossBarManager implements Listener {
                     }
                 }
                 checkCurrentActions.remove(playerId);
-            }, stayTime * 50L, TimeUnit.MILLISECONDS);
+            })).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(stayTime * 50L) / 50L));
         }
     }
 

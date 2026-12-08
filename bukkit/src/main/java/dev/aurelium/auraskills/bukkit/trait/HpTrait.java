@@ -73,13 +73,9 @@ public class HpTrait extends TraitImpl {
 
     @Override
     public void reload(Player player, Trait trait) {
-        if (plugin.getScheduler().isFolia()) {
-            plugin.getScheduler().executeAtEntity(player, (task) -> {
-                reloadHp(player);
-            });
-        } else {
+        player.getScheduler().run(plugin, (task) -> {
             reloadHp(player);
-        }
+        }, null);
     }
 
     private void reloadHp(Player player) {
@@ -110,8 +106,7 @@ public class HpTrait extends TraitImpl {
         }
         User user = plugin.getUser(player);
         if (Traits.HP.optionInt("update_delay") > 0) {
-            plugin.getScheduler().scheduleAtEntity(player, () -> setWorldChange(event, player, user),
-                    Traits.HP.optionInt("update_delay") * 50L, TimeUnit.MILLISECONDS);
+            player.getScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> setWorldChange(event, player, user))).run(), null, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(Traits.HP.optionInt("update_delay") * 50L) / 50L));
         } else {
             setWorldChange(event, player, user);
         }

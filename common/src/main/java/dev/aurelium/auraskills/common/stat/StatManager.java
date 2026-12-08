@@ -1,10 +1,15 @@
 package dev.aurelium.auraskills.common.stat;
 
+import java.util.Collections;
+
+import org.bukkit.plugin.Plugin;
+
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.api.stat.ReloadableIdentifier;
 import dev.aurelium.auraskills.api.stat.Stat;
 import dev.aurelium.auraskills.common.AuraSkillsPlugin;
 import dev.aurelium.auraskills.common.config.Option;
-import dev.aurelium.auraskills.common.scheduler.TaskRunnable;
 import dev.aurelium.auraskills.common.user.User;
 import org.jetbrains.annotations.NotNull;
 
@@ -22,7 +27,7 @@ public abstract class StatManager {
 
     public StatManager(AuraSkillsPlugin plugin) {
         this.plugin = plugin;
-        this.statMap = new LinkedHashMap<>();
+        this.statMap = Collections.synchronizedMap(new LinkedHashMap<>());
         this.supplier = new StatSupplier(this, plugin.getMessageProvider());
     }
 
@@ -40,14 +45,18 @@ public abstract class StatManager {
     }
 
     public Collection<LoadedStat> getStats() {
-        return statMap.values();
+        synchronized (statMap) {
+            return new ArrayList<>(statMap.values());
+        }
     }
 
     public Set<Stat> getEnabledStats() {
         Set<Stat> stats = new LinkedHashSet<>();
-        for (LoadedStat loaded : statMap.values()) {
-            if (!loaded.options().enabled()) continue;
-            stats.add(loaded.stat());
+        synchronized (statMap) {
+            for (LoadedStat loaded : statMap.values()) {
+                if (!loaded.options().enabled()) continue;
+                stats.add(loaded.stat());
+            }
         }
         return stats;
     }
@@ -88,16 +97,11 @@ public abstract class StatManager {
             return;
         }
 
-        var task = new TaskRunnable() {
-            @Override
-            public void run() {
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate((Plugin) plugin, scheduledTask -> {
                 for (User user : plugin.getUserManager().getOnlineUsers()) {
                     user.getUserStats().removeExpiredModifiers();
                 }
-            }
-        };
-        plugin.getScheduler().timerSync(task, 0L, plugin.configInt(Option.MODIFIER_TEMPORARY_CHECK_PERIOD) * 50L,
-                TimeUnit.MILLISECONDS);
+            }, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(0L) / 50L), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(plugin.configInt(Option.MODIFIER_TEMPORARY_CHECK_PERIOD) * 50L) / 50L));
     }
 
 }

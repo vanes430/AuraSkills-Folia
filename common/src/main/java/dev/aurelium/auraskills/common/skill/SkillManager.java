@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.common.skill;
 
+import java.util.Collections;
+
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import dev.aurelium.auraskills.api.registry.NamespacedId;
@@ -33,10 +35,10 @@ public class SkillManager {
 
     public SkillManager(AuraSkillsPlugin plugin) {
         this.plugin = plugin;
-        this.skillMap = new LinkedHashMap<>();
+        this.skillMap = Collections.synchronizedMap(new LinkedHashMap<>());
         this.sourceTagMap = new ConcurrentHashMap<>();
         this.supplier = new SkillSupplier(this, plugin.getMessageProvider());
-        this.contentDirectories = new LinkedHashSet<>();
+        this.contentDirectories = Collections.synchronizedSet(new LinkedHashSet<>());
     }
 
     public SkillSupplier getSupplier() {
@@ -61,13 +63,17 @@ public class SkillManager {
     }
 
     public Collection<LoadedSkill> getSkills() {
-        return skillMap.values();
+        synchronized (skillMap) {
+            return new ArrayList<>(skillMap.values());
+        }
     }
 
     public Set<Skill> getSkillValues() {
         ImmutableSet.Builder<Skill> builder = ImmutableSet.builder();
-        for (LoadedSkill loaded : skillMap.values()) {
-            builder.add(loaded.skill());
+        synchronized (skillMap) {
+            for (LoadedSkill loaded : skillMap.values()) {
+                builder.add(loaded.skill());
+            }
         }
 
         return builder.build();
@@ -75,9 +81,11 @@ public class SkillManager {
 
     public Set<Skill> getEnabledSkills() {
         Set<Skill> skills = new LinkedHashSet<>();
-        for (LoadedSkill loaded : skillMap.values()) {
-            if (loaded.skill().isEnabled()) {
-                skills.add(loaded.skill());
+        synchronized (skillMap) {
+            for (LoadedSkill loaded : skillMap.values()) {
+                if (loaded.skill().isEnabled()) {
+                    skills.add(loaded.skill());
+                }
             }
         }
         return skills;
@@ -173,7 +181,9 @@ public class SkillManager {
     }
 
     public Set<File> getContentDirectories() {
-        return contentDirectories;
+        synchronized (contentDirectories) {
+            return new LinkedHashSet<>(contentDirectories);
+        }
     }
 
     public void addContentDirectory(File file) {

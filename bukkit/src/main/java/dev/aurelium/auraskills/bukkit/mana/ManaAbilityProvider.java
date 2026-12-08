@@ -93,7 +93,7 @@ public abstract class ManaAbilityProvider implements Listener {
 
         if (duration != 0) {
             //Schedules stop
-            plugin.getScheduler().scheduleSync(() -> stop(player), duration * 50L, TimeUnit.MILLISECONDS);
+            Bukkit.getGlobalRegionScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> stop(player))).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(duration * 50L) / 50L));
         } else {
             stop(player);
         }

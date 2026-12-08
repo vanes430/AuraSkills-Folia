@@ -99,8 +99,8 @@ public class LeaderboardMenu {
             item.setItemMeta(meta);
 
             // Update the item in the menu
-            plugin.getScheduler().executeSync(() -> menu.replaceBaseItem("leaderboard_player", item, place));
-        }, plugin.getScheduler()::executeAsync);
+            Bukkit.getGlobalRegionScheduler().execute(plugin, () -> menu.replaceBaseItem("leaderboard_player", item, place));
+        }, runnable -> Bukkit.getAsyncScheduler().runNow(plugin, scheduledTask -> runnable.run()));
     }
 
 }

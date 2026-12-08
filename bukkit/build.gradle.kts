@@ -2,7 +2,7 @@ import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 
 plugins {
     `java-library`
-    id("com.gradleup.shadow") version "8.3.5"
+    id("com.gradleup.shadow") version "9.6.1"
     id("io.papermc.hangar-publish-plugin") version "0.1.2"
     id("com.modrinth.minotaur") version "2.+"
     id("xyz.jpenilla.run-paper") version "2.3.1"
@@ -10,7 +10,7 @@ plugins {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
@@ -32,6 +32,8 @@ repositories {
     maven("https://repo.nexomc.com/snapshots/")
     maven("https://repo.nexomc.com/releases/")
     maven("https://repo.papermc.io/repository/maven-public/")
+    maven("https://maven.canvasmc.io/releases")
+    maven("https://libraries.minecraft.net/") // com.mojang transitives of canvas-api (brigadier)
     maven("https://repo.fancyinnovations.com/releases")
     mavenLocal()
 }
@@ -43,11 +45,10 @@ dependencies {
     implementation("co.aikar:acf-paper:0.5.1-SNAPSHOT")
     implementation("de.tr7zw:item-nbt-api:2.16.2")
     implementation("org.bstats:bstats-bukkit:3.0.2")
-    implementation("com.tcoded:FoliaLib:0.5.1")
     compileOnly("net.kyori:adventure-text-minimessage:5.2.0")
     compileOnly("net.kyori:adventure-platform-bukkit:4.4.1")
     compileOnly("org.jetbrains:annotations:24.1.0")
-    compileOnly("org.spigotmc:spigot-api:26.1-R0.1-SNAPSHOT")
+    compileOnly("io.canvasmc.canvas:canvas-api:26.1.2.build.+")
     compileOnly("me.clip:placeholderapi:2.11.6")
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.5") {
         exclude("org.spigotmc", "spigot-api")
@@ -78,12 +79,11 @@ dependencies {
 }
 
 val compiler = javaToolchains.compilerFor {
-    languageVersion = JavaLanguageVersion.of(21)
+    languageVersion = JavaLanguageVersion.of(25)
 }
 
-val jetbrainsLauncher = javaToolchains.launcherFor {
-    vendor = JvmVendorSpec.JETBRAINS
-    languageVersion = JavaLanguageVersion.of(21)
+val java25Launcher = javaToolchains.launcherFor {
+    languageVersion = JavaLanguageVersion.of(25)
 }
 
 tasks {
@@ -104,7 +104,6 @@ tasks {
         relocate("net.querz", "dev.aurelium.auraskills.querz")
         relocate("com.archyx.polyglot", "dev.aurelium.auraskills.polyglot")
         relocate("org.atteo.evo.inflector", "dev.aurelium.auraskills.inflector")
-        relocate("com.tcoded.folialib", "dev.aurelium.auraskills.folialib")
 
         exclude("acf-*.properties")
 
@@ -144,7 +143,7 @@ tasks {
     }
 
     withType(xyz.jpenilla.runtask.task.AbstractRun::class) {
-        javaLauncher = jetbrainsLauncher
+        javaLauncher = java25Launcher
         jvmArgs("-XX:+AllowEnhancedClassRedefinition")
     }
 

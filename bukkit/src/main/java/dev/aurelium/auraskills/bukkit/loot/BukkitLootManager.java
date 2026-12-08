@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.loot;
 
+import java.util.concurrent.CopyOnWriteArrayList;
+
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.bukkit.loot.context.MobContextProvider;
 import dev.aurelium.auraskills.bukkit.loot.entity.VanillaEntityParser;
@@ -20,8 +22,8 @@ public class BukkitLootManager extends LootManager {
 
     private final AuraSkills plugin;
     private final LootLoader lootLoader;
-    private final List<CustomItemParser> customItemParsers = new ArrayList<>();
-    private final List<CustomEntityParser> customEntityParsers = new ArrayList<>();
+    private final List<CustomItemParser> customItemParsers = new CopyOnWriteArrayList<>();
+    private final List<CustomEntityParser> customEntityParsers = new CopyOnWriteArrayList<>();
 
     public BukkitLootManager(AuraSkills plugin) {
         super(plugin);

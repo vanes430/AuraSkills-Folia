@@ -1,9 +1,10 @@
 package dev.aurelium.auraskills.bukkit.region;
 
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.common.region.Region;
 import dev.aurelium.auraskills.common.region.RegionCoordinate;
-import dev.aurelium.auraskills.common.scheduler.TaskRunnable;
 import org.bukkit.Chunk;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -34,12 +35,9 @@ public class RegionListener implements Listener {
     }
 
     public void startSaveTimer() {
-        plugin.getScheduler().timerAsync(new TaskRunnable() {
-            @Override
-            public void run() {
+        Bukkit.getAsyncScheduler().runAtFixedRate(plugin, scheduledTask -> {
                 regionManager.saveAllRegions(true, false);
-            }
-        }, 5, 5, TimeUnit.MINUTES);
+            }, 5, 5, TimeUnit.MINUTES);
     }
 
 }

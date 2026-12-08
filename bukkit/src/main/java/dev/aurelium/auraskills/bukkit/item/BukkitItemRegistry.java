@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.item;
 
+import org.bukkit.Bukkit;
+
 import com.google.common.collect.Sets;
 import dev.aurelium.auraskills.api.item.*;
 import dev.aurelium.auraskills.api.loot.Loot;
@@ -124,7 +126,7 @@ public class BukkitItemRegistry implements ItemRegistry {
             return;
         }
 
-        plugin.getScheduler().executeAtEntity(player, (task) -> {
+        player.getScheduler().run(plugin, (task) -> {
             item.setAmount(amount);
 
             ItemStack leftoverItem = ItemUtils.addItemToInventory(player, item); // Attempt item give
@@ -133,9 +135,9 @@ public class BukkitItemRegistry implements ItemRegistry {
                 // Add unclaimed item key and amount to player data
                 user.getUnclaimedItems().add(new KeyIntPair(key.toString(), leftoverItem.getAmount()));
                 // Notify player
-                plugin.getScheduler().executeSync(() -> player.sendMessage(plugin.getPrefix(user.getLocale()) + plugin.getMsg(LevelerMessage.UNCLAIMED_ITEM, user.getLocale())));
+                Bukkit.getGlobalRegionScheduler().execute(plugin, () -> player.sendMessage(plugin.getPrefix(user.getLocale()) + plugin.getMsg(LevelerMessage.UNCLAIMED_ITEM, user.getLocale())));
             }
-        });
+        }, null);
     }
 
     @Override

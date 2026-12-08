@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.mana;
 
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.api.mana.ManaAbility;
 import dev.aurelium.auraskills.api.util.NumberUtil;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
@@ -178,14 +180,14 @@ public abstract class ReadiedManaAbility extends ManaAbilityProvider {
 
     private void scheduleUnready(Player player, Locale locale, ManaAbilityData data) {
         int readyDuration = 80;
-        plugin.getScheduler().scheduleSync(() -> {
+        Bukkit.getGlobalRegionScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> {
             if (!data.isActivated()) {
                 if (data.isReady()) {
                     data.setReady(false);
                     plugin.getAbilityManager().sendMessage(player, plugin.getMsg(ManaAbilityMessage.valueOf(manaAbility.name() + "_LOWER"), locale));
                 }
             }
-        }, readyDuration * 50, TimeUnit.MILLISECONDS);
+        })).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(readyDuration * 50) / 50L));
     }
 
     private boolean isAllowReady(Player player, PlayerInteractEvent event) {

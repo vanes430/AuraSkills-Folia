@@ -1,5 +1,9 @@
 package dev.aurelium.auraskills.common.level;
 
+import org.bukkit.plugin.Plugin;
+
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.api.ability.Ability;
 import dev.aurelium.auraskills.api.skill.Skill;
 import dev.aurelium.auraskills.api.source.XpSource;
@@ -192,7 +196,7 @@ public abstract class LevelManager {
         messenger.sendChatMessage();
 
         // Check for multiple level ups in a row after a delay
-        plugin.getScheduler().scheduleSync(() -> checkLevelUp(user, skill), Tick.MS * plugin.configInt(Option.LEVELER_DOUBLE_CHECK_DELAY), TimeUnit.MILLISECONDS);
+        Bukkit.getGlobalRegionScheduler().runDelayed((Plugin) plugin, scheduledTask -> ((Runnable) (() -> checkLevelUp(user, skill))).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(Tick.MS * plugin.configInt(Option.LEVELER_DOUBLE_CHECK_DELAY)) / 50L));
     }
 
     public double calculateMultiplier(@NotNull User user, Skill skill) {

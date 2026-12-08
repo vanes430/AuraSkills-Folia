@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.hooks.mythicmobs;
 
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.api.damage.DamageType;
 import dev.aurelium.auraskills.api.event.damage.DamageEvent;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
@@ -35,7 +37,7 @@ public class MythicMobsHook extends Hook implements Listener {
         registerItemProvider();
 
         // Wait for loot manager to be created, but add parser before it is loaded
-        plugin.getScheduler().executeSync(() ->
+        Bukkit.getGlobalRegionScheduler().execute(plugin, () ->
                 plugin.getLootManager().registerCustomEntityParser(new MythicEntityLootParser(plugin)));
     }
 

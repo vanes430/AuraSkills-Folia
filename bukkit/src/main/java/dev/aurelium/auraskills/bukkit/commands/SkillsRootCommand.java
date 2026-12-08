@@ -169,7 +169,7 @@ public class SkillsRootCommand extends BaseCommand {
     @CommandPermission("auraskills.command.save")
     @Description("%desc_save")
     public void onSave(CommandSender sender) {
-        plugin.getScheduler().executeAsync(() -> {
+        Bukkit.getAsyncScheduler().runNow(plugin, scheduledTask -> ((Runnable) (() -> {
             Locale locale = plugin.getLocale(sender);
             for (User user : plugin.getUserManager().getOnlineUsers()) {
                 try {
@@ -178,8 +178,8 @@ public class SkillsRootCommand extends BaseCommand {
                     e.printStackTrace();
                 }
             }
-            plugin.getScheduler().executeSync(() -> sender.sendMessage(plugin.getPrefix(locale) + plugin.getMsg(CommandMessage.SAVE_SAVED, locale)));
-        });
+            Bukkit.getGlobalRegionScheduler().execute(plugin, () -> sender.sendMessage(plugin.getPrefix(locale) + plugin.getMsg(CommandMessage.SAVE_SAVED, locale)));
+        })).run());
     }
 
     @Subcommand("updateleaderboards")
@@ -188,7 +188,7 @@ public class SkillsRootCommand extends BaseCommand {
     public void onUpdateLeaderboards(CommandSender sender, @Default("1") int samples) {
         Locale locale = plugin.getLocale(sender);
         if (plugin.getLeaderboardManager().isNotSorting()) {
-            plugin.getScheduler().executeAsync(() -> {
+            Bukkit.getAsyncScheduler().runNow(plugin, scheduledTask -> ((Runnable) (() -> {
                 long sum = 0;
                 for (int i = 0; i < samples; i++) {
                     long timeMs = plugin.getLeaderboardManager().updateLeaderboards();
@@ -196,13 +196,13 @@ public class SkillsRootCommand extends BaseCommand {
                 }
                 double avg = sum / (double) samples;
 
-                plugin.getScheduler().executeSync(() -> {
+                Bukkit.getGlobalRegionScheduler().execute(plugin, () -> {
                     sender.sendMessage(plugin.getPrefix(locale) + plugin.getMsg(CommandMessage.UPDATELEADERBOARDS_UPDATED, locale));
                     if (samples > 1) {
                         sender.sendMessage(plugin.getPrefix(locale) + "Average update time over " + samples + " samples: " + Math.round(avg) + " ms");
                     }
                 });
-            });
+            })).run());
         } else {
             sender.sendMessage(plugin.getPrefix(locale) + plugin.getMsg(CommandMessage.UPDATELEADERBOARDS_ALREADY_UPDATING, locale));
         }
@@ -323,7 +323,7 @@ public class SkillsRootCommand extends BaseCommand {
             player.sendMessage(plugin.getPrefix(locale) + plugin.getMsg(CommandMessage.CLAIMITEMS_NO_ITEMS, locale));
             return;
         }
-        plugin.getScheduler().executeAtEntity(player, (task) -> UnclaimedItemsMenu.getInventory(plugin, user).open(player));
+        player.getScheduler().run(plugin, (task) -> UnclaimedItemsMenu.getInventory(plugin, user).open(player), null);
     }
 
     @Subcommand("version")
@@ -408,14 +408,14 @@ public class SkillsRootCommand extends BaseCommand {
                 future.complete(null);
             }
         } else {
-            plugin.getScheduler().executeAsync(() -> {
+            Bukkit.getAsyncScheduler().runNow(plugin, scheduledTask -> ((Runnable) (() -> {
                 try {
                     future.complete(plugin.getStorageProvider().loadState(player.getUniqueId()));
                 } catch (Exception e) {
                     future.complete(null);
                     e.printStackTrace();
                 }
-            });
+            })).run());
         }
         return future;
     }

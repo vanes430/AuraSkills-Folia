@@ -29,7 +29,7 @@ public abstract class HologramsHook extends Hook implements Listener {
     private final Random random = new Random();
     private NumberFormat numberFormat;
     private ChatColor defaultColor = ChatColor.GRAY;
-    private List<ChatColor> criticalColors = new ArrayList<>();
+    private volatile List<ChatColor> criticalColors = new ArrayList<>();
 
     public HologramsHook(AuraSkillsPlugin plugin, ConfigurationNode config) {
         super(plugin, config);

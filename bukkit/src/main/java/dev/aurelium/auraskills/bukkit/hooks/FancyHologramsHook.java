@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.hooks;
 
+import org.bukkit.Bukkit;
+
 import de.oliver.fancyholograms.api.FancyHologramsPlugin;
 import de.oliver.fancyholograms.api.HologramManager;
 import de.oliver.fancyholograms.api.data.TextHologramData;
@@ -41,9 +43,9 @@ public class FancyHologramsHook extends HologramsHook {
     }
 
     public void deleteHologram(HologramManager manager, Hologram hologram) {
-        plugin.getScheduler().scheduleAtLocation(hologram.getData().getLocation(), () -> {
+        Bukkit.getRegionScheduler().runDelayed(plugin, hologram.getData().getLocation(), scheduledTask -> ((Runnable) (() -> {
             manager.removeHologram(hologram);
-        }, 30L * 50L, TimeUnit.MILLISECONDS);
+        })).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(30L * 50L) / 50L));
     }
 
     @EventHandler

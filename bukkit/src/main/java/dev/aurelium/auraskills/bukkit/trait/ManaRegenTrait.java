@@ -6,7 +6,6 @@ import dev.aurelium.auraskills.api.trait.Trait;
 import dev.aurelium.auraskills.api.trait.Traits;
 import dev.aurelium.auraskills.api.util.NumberUtil;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
-import dev.aurelium.auraskills.common.scheduler.TaskRunnable;
 import dev.aurelium.auraskills.common.user.User;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -32,11 +31,10 @@ public class ManaRegenTrait extends TraitImpl {
     }
 
     public void startRegen() {
-        var task = new TaskRunnable() {
-            @Override
-            public void run() {
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, scheduledTask -> {
                 if (!Traits.MANA_REGEN.isEnabled()) return;
                 for (Player player : Bukkit.getOnlinePlayers()) {
+player.getScheduler().run(plugin, entityTask -> {
                     User user = plugin.getUser(player);
                     double originalMana = user.getMana();
                     double maxMana = user.getMaxMana();
@@ -51,10 +49,9 @@ public class ManaRegenTrait extends TraitImpl {
                             }
                         }
                     }
-                }
-            }
-        };
-        plugin.getScheduler().timerSync(task, 0, 1, TimeUnit.SECONDS);
+                }, null);
+}
+            }, Math.max(1L, (TimeUnit.SECONDS).toMillis(0) / 50L), Math.max(1L, (TimeUnit.SECONDS).toMillis(1) / 50L));
     }
 
 }

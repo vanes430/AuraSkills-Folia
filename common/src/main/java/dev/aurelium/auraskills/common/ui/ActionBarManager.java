@@ -1,5 +1,9 @@
 package dev.aurelium.auraskills.common.ui;
 
+import org.bukkit.plugin.Plugin;
+
+import org.bukkit.Bukkit;
+
 import com.google.common.collect.Sets;
 import dev.aurelium.auraskills.api.skill.Skill;
 import dev.aurelium.auraskills.api.util.NumberUtil;
@@ -7,7 +11,6 @@ import dev.aurelium.auraskills.common.AuraSkillsPlugin;
 import dev.aurelium.auraskills.common.config.Option;
 import dev.aurelium.auraskills.common.hooks.PlaceholderHook;
 import dev.aurelium.auraskills.common.message.type.ActionBarMessage;
-import dev.aurelium.auraskills.common.scheduler.TaskRunnable;
 import dev.aurelium.auraskills.common.ui.UiProvider.FormatType;
 import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.util.text.TextUtil;
@@ -40,33 +43,27 @@ public abstract class ActionBarManager {
     }
 
     public void startTimerCountdown() {
-        var task = new TaskRunnable() {
-            @Override
-            public void run() {
-                if (!plugin.configBoolean(Option.ACTION_BAR_ENABLED)) {
-                    return;
-                }
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate((Plugin) plugin, scheduledTask -> {
+            if (!plugin.configBoolean(Option.ACTION_BAR_ENABLED)) {
+                return;
+            }
 
-                for (User user : plugin.getUserManager().getOnlineUsers()) {
-                    UUID uuid = user.getUuid();
-                    Integer time = timer.get(uuid);
-                    if (time != null) {
-                        if (time > 0) {
-                            timer.put(uuid, time - 1);
-                        }
-                    } else {
-                        timer.put(uuid, 0);
+            for (User user : plugin.getUserManager().getOnlineUsers()) {
+                UUID uuid = user.getUuid();
+                Integer time = timer.get(uuid);
+                if (time != null) {
+                    if (time > 0) {
+                        timer.put(uuid, time - 1);
                     }
+                } else {
+                    timer.put(uuid, 0);
                 }
             }
-        };
-        plugin.getScheduler().timerSync(task, 0, 2 * 50L, TimeUnit.MILLISECONDS);
+        }, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(0) / 50L), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(2 * 50L) / 50L));
     }
 
     public void startUpdatingIdleActionBar() {
-        var task = new TaskRunnable() {
-            @Override
-            public void run() {
+        Runnable updateTask = () -> {
                 if (!plugin.configBoolean(Option.ACTION_BAR_IDLE) || !plugin.configBoolean(Option.ACTION_BAR_ENABLED)) {
                     return;
                 }
@@ -117,12 +114,11 @@ public abstract class ActionBarManager {
 
                     uiProvider.sendActionBar(user, message);
                 }
-            }
-        };
+            };
         if (plugin.configBoolean(Option.ACTION_BAR_UPDATE_ASYNC)) {
-            plugin.getScheduler().timerAsync(task, 0, plugin.configInt(Option.ACTION_BAR_UPDATE_PERIOD) * 50L, TimeUnit.MILLISECONDS);
+            Bukkit.getAsyncScheduler().runAtFixedRate((Plugin) plugin, scheduledTask -> updateTask.run(), 0, plugin.configInt(Option.ACTION_BAR_UPDATE_PERIOD) * 50L, TimeUnit.MILLISECONDS);
         } else {
-            plugin.getScheduler().timerSync(task, 0, plugin.configInt(Option.ACTION_BAR_UPDATE_PERIOD) * 50L, TimeUnit.MILLISECONDS);
+            Bukkit.getGlobalRegionScheduler().runAtFixedRate((Plugin) plugin, scheduledTask -> updateTask.run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(0) / 50L), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(plugin.configInt(Option.ACTION_BAR_UPDATE_PERIOD) * 50L) / 50L));
         }
     }
 
@@ -150,38 +146,34 @@ public abstract class ActionBarManager {
         int thisAction = currentAction.getOrDefault(uuid, 0) + 1;
         currentAction.put(uuid, thisAction);
         // Schedule timer task to update action bar
-        plugin.getScheduler().timerSync(
-                new TaskRunnable() {
-                    @Override
-                    public void run() {
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate((Plugin) plugin, scheduledTask -> {
                         if (!isGainingXp.contains(uuid)) {
-                            cancel();
+                            scheduledTask.cancel();
                             return;
                         }
                         // Cancel if a later action bar is sent
                         Integer actionNum = currentAction.get(uuid);
                         if (actionNum == null) {
-                            cancel();
+                            scheduledTask.cancel();
                             return;
                         }
                         if (thisAction != actionNum) {
-                            cancel();
+                            scheduledTask.cancel();
                             return;
                         }
 
                         String message = getXpActionBarMessage(user, skill, currentXp, levelXp, xpGained, level, maxed, income);
                         uiProvider.sendActionBar(user, message);
-                    }
-                }, 0, plugin.configInt(Option.ACTION_BAR_UPDATE_PERIOD) * 50L, TimeUnit.MILLISECONDS);
+                    }, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(0) / 50L), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(plugin.configInt(Option.ACTION_BAR_UPDATE_PERIOD) * 50L) / 50L));
         // Schedule task to stop updating action bar
-        plugin.getScheduler().scheduleSync(() -> {
+        Bukkit.getGlobalRegionScheduler().runDelayed((Plugin) plugin, scheduledTask -> ((Runnable) (() -> {
             Integer timerNum = timer.get(uuid);
             if (timerNum != null) {
                 if (timerNum.equals(0)) {
                     isGainingXp.remove(uuid);
                 }
             }
-        }, 41 * 50L, TimeUnit.MILLISECONDS);
+        })).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(41 * 50L) / 50L));
     }
 
     public void resetActionBars() {
@@ -210,14 +202,14 @@ public abstract class ActionBarManager {
             currentAction.put(uuid, 0);
         }
         int thisAction = this.currentAction.get(uuid);
-        plugin.getScheduler().scheduleSync(() -> {
+        Bukkit.getGlobalRegionScheduler().runDelayed((Plugin) plugin, scheduledTask -> ((Runnable) (() -> {
             Integer actionBarCurrentAction = currentAction.get(uuid);
             if (actionBarCurrentAction != null) {
                 if (thisAction == actionBarCurrentAction) {
                     isPaused.remove(uuid);
                 }
             }
-        }, time, timeUnit);
+        })).run(), Math.max(1L, (timeUnit).toMillis(time) / 50L));
     }
 
     public void sendAbilityActionBar(User user, String message) {

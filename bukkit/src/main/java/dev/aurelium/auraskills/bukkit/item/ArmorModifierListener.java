@@ -5,7 +5,6 @@ import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.bukkit.util.armor.ArmorEquipEvent;
 import dev.aurelium.auraskills.bukkit.util.armor.ArmorType;
 import dev.aurelium.auraskills.common.config.Option;
-import dev.aurelium.auraskills.common.scheduler.TaskRunnable;
 import dev.aurelium.auraskills.common.user.User;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -51,10 +50,9 @@ public class ArmorModifierListener implements Listener {
 
     // Timer based detection
     private void startTimer() {
-        var task = new TaskRunnable() {
-            @Override
-            public void run() {
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, scheduledTask -> {
                 for (Player player : Bukkit.getOnlinePlayers()) {
+player.getScheduler().run(plugin, entityTask -> {
                     User user = plugin.getUser(player);
                     Set<ReloadableIdentifier> toReload = new HashSet<>();
 
@@ -69,10 +67,9 @@ public class ArmorModifierListener implements Listener {
 
                     // Reload after all slots are processed to prevent redundant reloads
                     stateManager.reloadIdentifiers(user, toReload);
-                }
-            }
-        };
-        plugin.getScheduler().timerSync(task, 0L, plugin.configInt(Option.MODIFIER_ARMOR_TIMER_CHECK_PERIOD) * 50L, TimeUnit.MILLISECONDS);
+                }, null);
+}
+            }, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(0L) / 50L), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(plugin.configInt(Option.MODIFIER_ARMOR_TIMER_CHECK_PERIOD) * 50L) / 50L));
     }
 
 }

@@ -8,6 +8,9 @@ repositories {
     maven("https://central.sonatype.com/repository/maven-snapshots/")
     maven("https://repo.aikar.co/content/groups/aikar/")
     maven("https://www.jitpack.io")
+    maven("https://maven.canvasmc.io/releases")
+    maven("https://repo.papermc.io/repository/maven-public/")
+    maven("https://libraries.minecraft.net/") // com.mojang transitives of canvas-api (brigadier)
 }
 
 dependencies {
@@ -26,6 +29,7 @@ dependencies {
     compileOnly("com.google.guava:guava:33.2.1-jre")
     compileOnly("com.google.code.gson:gson:2.10")
     compileOnly("net.luckperms:api:5.4")
+    compileOnly("io.canvasmc.canvas:canvas-api:26.1.2.build.+")
     testImplementation(platform("org.junit:junit-bom:5.13.2"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -36,7 +40,7 @@ dependencies {
 }
 
 val compiler = javaToolchains.compilerFor {
-    languageVersion = JavaLanguageVersion.of(21)
+    languageVersion = JavaLanguageVersion.of(25)
 }
 
 tasks.withType<JavaCompile> {
@@ -54,6 +58,6 @@ tasks {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }

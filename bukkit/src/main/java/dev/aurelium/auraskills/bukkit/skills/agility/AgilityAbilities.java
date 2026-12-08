@@ -15,7 +15,6 @@ import dev.aurelium.auraskills.bukkit.util.AttributeCompat;
 import dev.aurelium.auraskills.bukkit.util.CompatUtil;
 import dev.aurelium.auraskills.bukkit.util.PotionUtil;
 import dev.aurelium.auraskills.common.message.type.AbilityMessage;
-import dev.aurelium.auraskills.common.scheduler.TaskRunnable;
 import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.util.text.TextUtil;
 import org.bukkit.Bukkit;
@@ -186,25 +185,11 @@ public class AgilityAbilities extends BukkitAbilityImpl {
     }
 
     public void startFleetingRemoveTimer() {
-        if (plugin.getScheduler().isFolia()) {
-            plugin.getScheduler().timerSync(new TaskRunnable() {
-                @Override
-                public void run() {
-                    for (Player player : Bukkit.getOnlinePlayers()) {
-                        plugin.getScheduler().executeAtEntity(player, (task) -> removeFleeting(player));
-                    }
-                }
-            }, 5, 5, TimeUnit.SECONDS);
-        } else {
-            plugin.getScheduler().timerSync(new TaskRunnable() {
-                @Override
-                public void run() {
-                    for (Player player : Bukkit.getOnlinePlayers()) {
-                        removeFleeting(player);
-                    }
-                }
-            }, 5, 5, TimeUnit.SECONDS);
-        }
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, scheduledTask -> {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                player.getScheduler().run(plugin, (task) -> removeFleeting(player), null);
+            }
+        }, Math.max(1L, (TimeUnit.SECONDS).toMillis(5) / 50L), Math.max(1L, (TimeUnit.SECONDS).toMillis(5) / 50L));
     }
 
     public void removeFleeting(Player player) {

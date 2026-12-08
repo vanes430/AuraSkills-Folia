@@ -1,5 +1,9 @@
 package dev.aurelium.auraskills.common.region;
 
+import org.bukkit.plugin.Plugin;
+
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.common.AuraSkillsPlugin;
 import net.querz.nbt.io.NBTUtil;
 import net.querz.nbt.io.NamedTag;
@@ -57,7 +61,7 @@ public abstract class RegionManager {
     private void scheduleLoad(Region region) {
         if (!region.tryStartLoading()) return;
         try {
-            plugin.getScheduler().executeAsync(() -> loadRegionOwned(region));
+            Bukkit.getAsyncScheduler().runNow((Plugin) plugin, scheduledTask -> ((Runnable) (() -> loadRegionOwned(region))).run());
         } catch (RuntimeException e) {
             regions.remove(new RegionCoordinate(region.getWorldName(), region.getX(), region.getZ()), region);
             region.finishLoading();
@@ -238,7 +242,7 @@ public abstract class RegionManager {
             }
         } finally {
             if (!serverShutdown) {
-                plugin.getScheduler().scheduleSync(() -> saving = false, 1, TimeUnit.SECONDS);
+                Bukkit.getGlobalRegionScheduler().runDelayed((Plugin) plugin, scheduledTask -> ((Runnable) (() -> saving = false)).run(), Math.max(1L, (TimeUnit.SECONDS).toMillis(1) / 50L));
             } else {
                 saving = false;
             }

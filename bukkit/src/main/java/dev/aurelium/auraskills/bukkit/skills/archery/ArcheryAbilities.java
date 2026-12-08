@@ -138,7 +138,7 @@ public class ArcheryAbilities extends BukkitAbilityImpl {
     }
 
     private void scheduleStunRemoval(LivingEntity entity) {
-        plugin.getScheduler().scheduleAtEntity(entity, () -> {
+        entity.getScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> {
             AttributeInstance newSpeed = entity.getAttribute(AttributeCompat.movementSpeed);
             if (newSpeed == null) return;
             for (AttributeModifier attributeModifier : newSpeed.getModifiers()) {
@@ -146,7 +146,7 @@ public class ArcheryAbilities extends BukkitAbilityImpl {
                     newSpeed.removeModifier(attributeModifier);
                 }
             }
-        }, 40L * 50L, TimeUnit.MILLISECONDS);
+        })).run(), null, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(40L * 50L) / 50L));
     }
 
     @EventHandler
@@ -236,7 +236,7 @@ public class ArcheryAbilities extends BukkitAbilityImpl {
         if (failsChecks(player, ability)) return;
 
         ItemStack item = getArrowItem(arrow);
-        plugin.getScheduler().scheduleAtEntity(arrow, () -> {
+        arrow.getScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> {
             if (!arrow.isValid()) return; // Ignore if the arrow has de-spawned or was picked up
             if (!arrow.getWorld().equals(player.getWorld())) return;
 
@@ -248,20 +248,20 @@ public class ArcheryAbilities extends BukkitAbilityImpl {
 
             item.setAmount(1);
             // Abort if the player doesn't have enough inventory space
-            plugin.getScheduler().executeAtEntity(player, (task) -> {
+            player.getScheduler().run(plugin, (task) -> {
                 if (!player.getInventory().addItem(item).isEmpty()) {
                     return;
                 }
 
-                plugin.getScheduler().executeAtEntity(arrow, (t2) -> {
+                arrow.getScheduler().run(plugin, (t2) -> {
                     arrow.getWorld().spawnParticle(CompatUtil.witchParticle(), arrow.getLocation(), 5, 0, 0, 0);
                     player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.4f, 1.9f);
 
                     arrow.remove();
-                });
-            });
+                }, null);
+            }, null);
 
-        }, Math.round(ability.optionDouble("delay_sec", 3) * 1000), TimeUnit.MILLISECONDS);
+        })).run(), null, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(Math.round(ability.optionDouble("delay_sec", 3) * 1000)) / 50L));
     }
 
     private ItemStack getArrowItem(AbstractArrow abstractArrow) {

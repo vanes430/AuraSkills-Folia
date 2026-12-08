@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.skills.farming;
 
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.api.mana.ManaAbilities;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.bukkit.mana.ReadiedManaAbility;
@@ -75,7 +77,7 @@ public class Replenish extends ReadiedManaAbility {
 
     private void replantCrop(Block block) {
         Material material = block.getType();
-        plugin.getScheduler().scheduleAtLocation(block.getLocation(), () -> {
+        Bukkit.getRegionScheduler().runDelayed(plugin, block.getLocation(), scheduledTask -> ((Runnable) (() -> {
             if (material != Material.NETHER_WART) {
                 if (block.getRelative(BlockFace.DOWN).getType() == Material.FARMLAND) {
                     block.setType(material);
@@ -87,7 +89,7 @@ public class Replenish extends ReadiedManaAbility {
                     attemptSpawnParticle(block);
                 }
             }
-        }, manaAbility.optionInt("replant_delay", 4) * 50L, TimeUnit.MILLISECONDS);
+        })).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(manaAbility.optionInt("replant_delay", 4) * 50L) / 50L));
     }
 
     private void attemptSpawnParticle(Block block) {

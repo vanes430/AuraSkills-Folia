@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.hooks;
 
+import org.bukkit.plugin.Plugin;
+
 import dev.aurelium.auraskills.common.AuraSkillsPlugin;
 import dev.aurelium.auraskills.common.hooks.Hook;
 import dev.aurelium.auraskills.common.hooks.LuckPermsHook;
@@ -61,16 +63,12 @@ public class BukkitLuckPermsHook extends LuckPermsHook implements Listener {
         }
 
         if (target instanceof User user) {
-            plugin.getScheduler().scheduleAsync(
-                    () -> {
+            Bukkit.getAsyncScheduler().runDelayed((Plugin) plugin, scheduledTask -> ((Runnable) (() -> {
                         Player player = Bukkit.getPlayer(user.getUniqueId());
                         // In case if someone logs out in that 500 ms timeframe
                         if (player == null || !player.isOnline()) return;
                         permissionCache.put(user.getUniqueId(), getMultiplierPermissions(user.getUniqueId()));
-                    },
-                    500,
-                    TimeUnit.MILLISECONDS
-            );
+                    })).run(), 500, TimeUnit.MILLISECONDS);
         } else if (target instanceof Group group) {
             final List<UUID> affectedPlayers = new ArrayList<>(permissionCache.keySet().size());
 
@@ -91,14 +89,14 @@ public class BukkitLuckPermsHook extends LuckPermsHook implements Listener {
                 });
             }
 
-            plugin.getScheduler().scheduleAsync(() -> {
+            Bukkit.getAsyncScheduler().runDelayed((Plugin) plugin, scheduledTask -> ((Runnable) (() -> {
                 for (UUID uuid : affectedPlayers) {
                     Player player = Bukkit.getPlayer(uuid);
                     // In case if someone logs out in that 500 ms timeframe
                     if (player == null || !player.isOnline()) continue;
                     permissionCache.put(uuid, getMultiplierPermissions(uuid));
                 }
-            }, 500, TimeUnit.MILLISECONDS);
+            })).run(), 500, TimeUnit.MILLISECONDS);
         }
     }
 
@@ -124,10 +122,10 @@ public class BukkitLuckPermsHook extends LuckPermsHook implements Listener {
     public void onPlayerJoin(PlayerJoinEvent event) {
         // Put it in the cache async
         UUID uuid = event.getPlayer().getUniqueId();
-        plugin.getScheduler().executeAsync(() -> {
+        Bukkit.getAsyncScheduler().runNow((Plugin) plugin, scheduledTask -> ((Runnable) (() -> {
             if (!event.getPlayer().isOnline()) return;
             permissionCache.put(uuid, getMultiplierPermissions(uuid));
-        });
+        })).run());
     }
 
     @EventHandler

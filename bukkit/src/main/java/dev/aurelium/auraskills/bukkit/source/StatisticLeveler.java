@@ -4,7 +4,6 @@ import dev.aurelium.auraskills.api.source.SkillSource;
 import dev.aurelium.auraskills.api.source.type.StatisticXpSource;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.common.config.Option;
-import dev.aurelium.auraskills.common.scheduler.TaskRunnable;
 import dev.aurelium.auraskills.common.source.SourceTypes;
 import dev.aurelium.auraskills.common.user.User;
 import org.bukkit.Bukkit;
@@ -28,15 +27,13 @@ public class StatisticLeveler extends SourceLeveler {
     }
 
     public void startTracking() {
-        var task = new TaskRunnable() {
-            @Override
-            public void run() {
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, scheduledTask -> {
                 for (Player player : Bukkit.getOnlinePlayers()) {
+player.getScheduler().run(plugin, entityTask -> {
                     handlePlayer(player);
-                }
-            }
-        };
-        plugin.getScheduler().timerSync(task, 0, plugin.configInt(Option.SOURCE_STATISTIC_GAIN_PERIOD_TICKS) * 50L, TimeUnit.MILLISECONDS);
+                }, null);
+}
+            }, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(0) / 50L), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(plugin.configInt(Option.SOURCE_STATISTIC_GAIN_PERIOD_TICKS) * 50L) / 50L));
     }
 
     private void handlePlayer(Player player) {

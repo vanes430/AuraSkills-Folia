@@ -45,16 +45,12 @@ public class LuckTrait extends TraitImpl {
 
     @EventHandler
     public void onJoin(UserLoadEvent event) {
-        plugin.getScheduler().executeAtEntity(event.getPlayer(), (task) -> setLuck(event.getPlayer()));
+        event.getPlayer().getScheduler().run(plugin, (task) -> setLuck(event.getPlayer()), null);
     }
 
     @Override
     public void reload(Player player, Trait trait) {
-        if (plugin.getScheduler().isFolia()) {
-            plugin.getScheduler().executeAtEntity(player, (task) -> setLuck(player));
-        } else {
-            setLuck(player);
-        }
+        player.getScheduler().run(plugin, (task) -> setLuck(player), null);
     }
 
     @Override

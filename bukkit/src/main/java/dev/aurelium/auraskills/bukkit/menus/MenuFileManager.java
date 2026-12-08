@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.menus;
 
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.api.registry.NamespacedRegistry;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.bukkit.hooks.NexoHook;
@@ -54,12 +56,12 @@ public class MenuFileManager {
     public void loadMenusOnStartup() {
         if (plugin.getHookManager().isRegistered(NexoHook.class)) {
             // Timeout for loading menus in case the event in NexoHook didn't fire
-            plugin.getScheduler().scheduleSync(() -> {
+            Bukkit.getGlobalRegionScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> {
                 NexoHook hook = plugin.getHookManager().getHook(NexoHook.class);
                 if (!hook.getItemsLoadedCallbacks().isEmpty()) {
                     loadMenus();
                 }
-            }, 5 * 50, TimeUnit.MILLISECONDS);
+            })).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(5 * 50) / 50L));
         } else {
             loadMenus();
         }

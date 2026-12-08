@@ -1,5 +1,9 @@
 package dev.aurelium.auraskills.bukkit.hooks;
 
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import org.bukkit.Bukkit;
+
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.nexomc.nexo.api.NexoBlocks;
@@ -36,7 +40,7 @@ public class NexoHook extends Hook implements Listener {
     private final AuraSkills plugin;
     @Nullable
     private BlockLeveler blockLeveler;
-    private final List<Runnable> itemsLoadedCallbacks = new ArrayList<>();
+    private final List<Runnable> itemsLoadedCallbacks = new CopyOnWriteArrayList<>();
 
     public NexoHook(AuraSkills plugin, ConfigurationNode config) {
         super(plugin, config);
@@ -44,7 +48,7 @@ public class NexoHook extends Hook implements Listener {
         registerExternalItemProvider();
         registerBlockParsingExtension();
         itemsLoadedCallbacks.add(() ->
-                plugin.getScheduler().scheduleSync(() -> plugin.getMenuFileManager().loadMenus(), 50L, TimeUnit.MILLISECONDS));
+                Bukkit.getGlobalRegionScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> plugin.getMenuFileManager().loadMenus())).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(50L) / 50L)));
     }
 
     @Override

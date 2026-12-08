@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.hooks.mythicmobs;
 
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.api.registry.NamespacedId;
 import dev.aurelium.auraskills.api.skill.Skill;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
@@ -35,7 +37,7 @@ public class GiveSkillXpMechanic implements ITargetedEntitySkill {
         Player player = BukkitAdapter.adapt(target.asPlayer());
         User user = plugin.getUser(player);
 
-        plugin.getScheduler().executeSync(() -> plugin.getLevelManager().addXp(user, skill, null, xp.get(data)));
+        Bukkit.getGlobalRegionScheduler().execute(plugin, () -> plugin.getLevelManager().addXp(user, skill, null, xp.get(data)));
 
         return SkillResult.SUCCESS;
     }

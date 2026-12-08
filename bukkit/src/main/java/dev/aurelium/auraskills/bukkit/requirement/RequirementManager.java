@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.requirement;
 
+import org.bukkit.Bukkit;
+
 import com.google.common.collect.Sets;
 import dev.aurelium.auraskills.api.item.ModifierType;
 import dev.aurelium.auraskills.api.registry.NamespacedId;
@@ -7,7 +9,6 @@ import dev.aurelium.auraskills.api.skill.Skill;
 import dev.aurelium.auraskills.api.stat.Stat;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.common.config.ConfigurateLoader;
-import dev.aurelium.auraskills.common.scheduler.TaskRunnable;
 import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -207,18 +208,14 @@ public class RequirementManager implements Listener {
     }
 
     public void tickTimer() {
-        var task = new TaskRunnable() {
-            @Override
-            public void run() {
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, scheduledTask -> {
                 for (UUID id : errorMessageTimer.keySet()) {
                     int timer = errorMessageTimer.get(id);
                     if (timer != 0) {
                         errorMessageTimer.put(id, errorMessageTimer.get(id) - 1);
                     }
                 }
-            }
-        };
-        plugin.getScheduler().timerSync(task, 0, 5 * 50, TimeUnit.MILLISECONDS);
+            }, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(0) / 50L), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(5 * 50) / 50L));
     }
 
     public Map<UUID, Integer> getErrorMessageTimer() {

@@ -1,5 +1,9 @@
 package dev.aurelium.auraskills.common.storage.backup;
 
+import org.bukkit.plugin.Plugin;
+
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.api.registry.NamespacedId;
 import dev.aurelium.auraskills.api.skill.Skill;
 import dev.aurelium.auraskills.api.stat.Stat;
@@ -55,14 +59,14 @@ public class BackupProvider {
     public CompletableFuture<File> saveBackupAsync(boolean savePlayerData) {
         CompletableFuture<File> future = new CompletableFuture<>();
 
-        plugin.getScheduler().executeAsync(() -> {
+        Bukkit.getAsyncScheduler().runNow((Plugin) plugin, scheduledTask -> ((Runnable) (() -> {
             try {
                 File file = saveBackupSync(savePlayerData);
                 future.complete(file);
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
-        });
+        })).run());
 
         return future;
     }
@@ -147,13 +151,13 @@ public class BackupProvider {
     }
 
     public void loadBackupAsync(File file, Runnable onComplete, Consumer<Throwable> onError) {
-        plugin.getScheduler().executeAsync(() -> {
+        Bukkit.getAsyncScheduler().runNow((Plugin) plugin, scheduledTask -> ((Runnable) (() -> {
             try {
                 plugin.getBackupProvider().loadBackup(file, onComplete);
             } catch (Exception e) {
                 onError.accept(e);
             }
-        });
+        })).run());
     }
 
     private void loadBackup(File file, Runnable onComplete) throws Exception {

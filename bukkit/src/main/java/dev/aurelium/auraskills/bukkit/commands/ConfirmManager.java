@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.commands;
 
+import org.bukkit.Bukkit;
+
 import co.aikar.commands.CommandIssuer;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 
@@ -33,11 +35,11 @@ public class ConfirmManager {
         }
         confirmMap.put(uuid, arg);
         // Schedule map removal
-        plugin.getScheduler().scheduleSync(() -> {
+        Bukkit.getGlobalRegionScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> {
             if (arg.equals(confirmMap.getOrDefault(uuid, ""))) {
                 confirmMap.remove(uuid);
             }
-        }, 30, TimeUnit.SECONDS);
+        })).run(), Math.max(1L, (TimeUnit.SECONDS).toMillis(30) / 50L));
         return true;
     }
 

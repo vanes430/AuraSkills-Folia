@@ -30,7 +30,7 @@ public class BukkitPlatformUtil implements PlatformUtil {
             // Check if feature flag locked entity is disabled
             if (VersionUtils.isAtLeastVersion(20) && !VersionUtils.isAtLeastVersion(21, 9)) {
                 for (World world : Bukkit.getWorlds()) {
-                    if (!type.isEnabledByFeature(world)) {
+                    if (!world.getFeatureFlags().containsAll(type.requiredFeatures())) {
                         return false;
                     }
                 }

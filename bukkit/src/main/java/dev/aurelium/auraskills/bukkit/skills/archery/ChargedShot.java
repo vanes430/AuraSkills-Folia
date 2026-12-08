@@ -1,5 +1,9 @@
 package dev.aurelium.auraskills.bukkit.skills.archery;
 
+import org.bukkit.Bukkit;
+
+import dev.aurelium.auraskills.bukkit.user.BukkitUser;
+
 import dev.aurelium.auraskills.api.damage.DamageMeta;
 import dev.aurelium.auraskills.api.damage.DamageModifier;
 import dev.aurelium.auraskills.api.damage.DamageType;
@@ -11,7 +15,6 @@ import dev.aurelium.auraskills.bukkit.mana.ManaAbilityProvider;
 import dev.aurelium.auraskills.common.ability.AbilityData;
 import dev.aurelium.auraskills.common.mana.ManaAbilityData;
 import dev.aurelium.auraskills.common.message.type.ManaAbilityMessage;
-import dev.aurelium.auraskills.common.scheduler.TaskRunnable;
 import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.util.text.TextUtil;
 import org.bukkit.Material;
@@ -92,19 +95,20 @@ public class ChargedShot extends ManaAbilityProvider {
     }
 
     private void tickChargedShotCooldown() {
-        var task = new TaskRunnable() {
-            @Override
-            public void run() {
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, scheduledTask -> {
                 for (User user : plugin.getUserManager().getOnlineUsers()) {
+Player player = ((BukkitUser) user).getPlayer();
+if (player != null) {
+player.getScheduler().run(plugin, entityTask -> {
                     AbilityData abilityData = user.getAbilityData(manaAbility);
                     int cooldown = abilityData.getInt("toggle_cooldown");
                     if (cooldown != 0) {
                         abilityData.setData("toggle_cooldown", cooldown - 1);
                     }
-                }
-            }
-        };
-        plugin.getScheduler().timerSync(task, 3 * 50, 5 * 50, TimeUnit.MILLISECONDS);
+                }, null);
+}
+}
+            }, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(3 * 50) / 50L), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(5 * 50) / 50L));
     }
 
     @EventHandler

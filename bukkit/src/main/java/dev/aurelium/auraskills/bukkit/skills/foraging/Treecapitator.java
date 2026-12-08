@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.skills.foraging;
 
+import org.bukkit.Bukkit;
+
 import com.sk89q.worldedit.WorldEdit;
 import dev.aurelium.auraskills.api.event.mana.ManaAbilityBlockBreakEvent;
 import dev.aurelium.auraskills.api.event.mana.ManaAbilityBlockDropItemEvent;
@@ -171,7 +173,7 @@ public class Treecapitator extends ReadiedManaAbility {
             }
             // Break the next blocks
             taskCount.incrementAndGet();
-            plugin.getScheduler().scheduleAtLocation(adjacentBlock.getLocation(), () -> breakBlock(player, user, adjacentBlock, tree, taskCount, onComplete), 50, TimeUnit.MILLISECONDS);
+            Bukkit.getRegionScheduler().runDelayed(plugin, adjacentBlock.getLocation(), scheduledTask -> ((Runnable) (() -> breakBlock(player, user, adjacentBlock, tree, taskCount, onComplete))).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(50) / 50L));
         }
 
         onComplete.accept(brokenThisRun);

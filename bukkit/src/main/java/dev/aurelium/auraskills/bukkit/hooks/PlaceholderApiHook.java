@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.hooks;
 
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.bukkit.user.BukkitUser;
 import dev.aurelium.auraskills.common.hooks.Hook;
@@ -15,7 +17,7 @@ public class PlaceholderApiHook extends PlaceholderHook {
         super(plugin, config);
         if (!plugin.getServer().getPluginManager().isPluginEnabled(Hooks.PLACEHOLDER_API.getPluginName())) {
             // Defer if plugin is loaded but not enabled yet
-            plugin.getScheduler().executeSync(() -> {
+            Bukkit.getGlobalRegionScheduler().execute(plugin, () -> {
                 new PlaceholderApiProvider(plugin, "auraskills").register();
                 new PlaceholderApiProvider(plugin, "aureliumskills").register();
             });

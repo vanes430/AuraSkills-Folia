@@ -1,12 +1,15 @@
 package dev.aurelium.auraskills.common.storage;
 
+import org.bukkit.plugin.Plugin;
+
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.api.skill.Skill;
 import dev.aurelium.auraskills.api.stat.StatModifier;
 import dev.aurelium.auraskills.api.trait.TraitModifier;
 import dev.aurelium.auraskills.common.AuraSkillsPlugin;
 import dev.aurelium.auraskills.common.config.Option;
 import dev.aurelium.auraskills.common.ref.PlayerRef;
-import dev.aurelium.auraskills.common.scheduler.TaskRunnable;
 import dev.aurelium.auraskills.common.user.AntiAfkLog;
 import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.user.UserManager;
@@ -50,7 +53,7 @@ public abstract class StorageProvider {
 
             plugin.getUserManager().addUser(user);
 
-            plugin.getScheduler().executeSync(() -> {
+            Bukkit.getGlobalRegionScheduler().execute((Plugin) plugin, () -> {
                 plugin.getStatManager().recalculateStats(user, false);
                 // Applies user item/armor modifiers for the first time
                 plugin.getModifierManager().applyModifiers(user, false);
@@ -126,9 +129,7 @@ public abstract class StorageProvider {
             return;
         }
         long interval = plugin.configInt(Option.AUTO_SAVE_INTERVAL_TICKS);
-        var task = new TaskRunnable() {
-            @Override
-            public void run() {
+        Bukkit.getAsyncScheduler().runAtFixedRate((Plugin) plugin, scheduledTask -> {
                 for (User user : userManager.getOnlineUsers()) {
                     try {
                         saveSafely(user);
@@ -137,9 +138,7 @@ public abstract class StorageProvider {
                         e.printStackTrace();
                     }
                 }
-            }
-        };
-        plugin.getScheduler().timerAsync(task, interval * 50, interval * 50, TimeUnit.MILLISECONDS);
+            }, interval * 50, interval * 50, TimeUnit.MILLISECONDS);
     }
 
     private void fixInvalidData(User user) {

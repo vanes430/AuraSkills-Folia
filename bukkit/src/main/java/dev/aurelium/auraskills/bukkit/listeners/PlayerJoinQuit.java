@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.listeners;
 
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.api.event.user.UserLoadEvent;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.bukkit.user.BukkitUser;
@@ -37,7 +39,7 @@ public class PlayerJoinQuit implements Listener {
                     loadUserAsync(player);
                 } else {
                     // Delay loading
-                    plugin.getScheduler().scheduleSync(() -> loadUserAsync(player), loadDelay * 50L, TimeUnit.MILLISECONDS);
+                    Bukkit.getGlobalRegionScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> loadUserAsync(player))).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(loadDelay * 50L) / 50L));
                 }
             }
         } else { // Yaml storage
@@ -57,24 +59,24 @@ public class PlayerJoinQuit implements Listener {
         }
         User user = plugin.getUser(player);
 
-        plugin.getScheduler().executeAsync(() -> {
+        Bukkit.getAsyncScheduler().runNow(plugin, scheduledTask -> ((Runnable) (() -> {
             try {
                 plugin.getStorageProvider().saveSafely(user);
                 plugin.getUserManager().removeUser(player.getUniqueId());
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        });
+        })).run());
     }
 
     private void loadUserAsync(Player player) {
-        plugin.getScheduler().executeAsync(() -> {
+        Bukkit.getAsyncScheduler().runNow(plugin, scheduledTask -> ((Runnable) (() -> {
             try {
                 plugin.getStorageProvider().load(player.getUniqueId(), wrap(player));
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        });
+        })).run());
     }
 
     @EventHandler
@@ -98,7 +100,7 @@ public class PlayerJoinQuit implements Listener {
 
     private void sendUpdateMessage(Player player) {
         // Use a delayed task to give time for permission plugins to load data
-        plugin.getScheduler().scheduleSync(() -> {
+        Bukkit.getGlobalRegionScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> {
             if (!plugin.configBoolean(Option.CHECK_FOR_UPDATES)) {
                 return;
             }
@@ -108,7 +110,7 @@ public class PlayerJoinQuit implements Listener {
             // Check for updates
             UpdateChecker updateChecker = new UpdateChecker(plugin);
             updateChecker.sendUpdateMessageAsync(player);
-        }, 2L, TimeUnit.SECONDS);
+        })).run(), Math.max(1L, (TimeUnit.SECONDS).toMillis(2L) / 50L));
     }
 
 }

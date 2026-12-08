@@ -41,7 +41,7 @@ public class CriticalHandler implements Listener {
         }
         // Set metadata for holograms to detect
         player.setMetadata("skillsCritical", new FixedMetadataValue(plugin, true));
-        plugin.getScheduler().scheduleAtEntity(player, () -> player.removeMetadata("skillsCritical", plugin), 50, TimeUnit.MILLISECONDS);
+        player.getScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> player.removeMetadata("skillsCritical", plugin))).run(), null, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(50) / 50L));
 
         double value = user.getEffectiveTraitLevel(Traits.CRIT_DAMAGE) / 100;
         return new DamageModifier(value, DamageModifier.Operation.ADD_COMBINED);

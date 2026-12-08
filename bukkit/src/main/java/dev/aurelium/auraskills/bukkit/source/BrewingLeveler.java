@@ -139,7 +139,7 @@ public class BrewingLeveler extends SourceLeveler {
         if (ingredient == null) return;
         ItemStack clonedIngredient = ingredient.clone();
         ItemStack[] beforeItems = Arrays.copyOf(before.getContents(), 3); // Items in result slots before
-        plugin.getScheduler().scheduleAtLocation(event.getBlock().getLocation(), () -> {
+        Bukkit.getRegionScheduler().runDelayed(plugin, event.getBlock().getLocation(), scheduledTask -> ((Runnable) (() -> {
             BlockState blockState = event.getBlock().getState();
             if (blockState instanceof BrewingStand brewingStand) {
                 BrewerInventory after = brewingStand.getInventory();
@@ -148,7 +148,7 @@ public class BrewingLeveler extends SourceLeveler {
                 BrewingStandData standData = getBrewingStandData(clonedIngredient, beforeItems, afterItems, pos);
                 brewingStands.put(pos, standData); // Register the stand data
             }
-        }, 50, TimeUnit.MILLISECONDS);
+        })).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(50) / 50L));
     }
 
     @NotNull

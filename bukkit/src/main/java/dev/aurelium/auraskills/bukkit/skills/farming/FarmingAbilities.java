@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.skills.farming;
 
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.api.ability.Abilities;
 import dev.aurelium.auraskills.api.ability.Ability;
 import dev.aurelium.auraskills.api.damage.DamageModifier;
@@ -120,12 +122,12 @@ public class FarmingAbilities extends BukkitAbilityImpl {
 
         if (state.getBlockData() instanceof Ageable ageable) {
             // Add growth stages with 1 tick delay
-            plugin.getScheduler().scheduleAtLocation(block.getLocation(), () -> {
+            Bukkit.getRegionScheduler().runDelayed(plugin, block.getLocation(), scheduledTask -> ((Runnable) (() -> {
                 if (block.getType() != state.getType()) return;
 
                 ageable.setAge(Math.min(ageable.getAge() + extraStages, ageable.getMaximumAge()));
                 block.setBlockData(ageable);
-            }, 50, TimeUnit.MILLISECONDS);
+            })).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(50) / 50L));
         }
     }
 

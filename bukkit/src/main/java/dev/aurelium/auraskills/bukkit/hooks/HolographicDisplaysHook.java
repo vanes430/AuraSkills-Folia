@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.hooks;
 
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.common.hooks.Hook;
 import me.filoghost.holographicdisplays.api.HolographicDisplaysAPI;
@@ -28,7 +30,7 @@ public class HolographicDisplaysHook extends HologramsHook {
     }
 
     public void deleteHologram(Hologram hd) {
-        plugin.getScheduler().scheduleAtLocation(hd.getPosition().toLocation(), hd::delete, 30L * 50L, TimeUnit.MILLISECONDS);
+        Bukkit.getRegionScheduler().runDelayed(plugin, hd.getPosition().toLocation(), scheduledTask -> ((Runnable) (hd::delete)).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(30L * 50L) / 50L));
     }
 
     @Override

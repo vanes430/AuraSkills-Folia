@@ -46,7 +46,6 @@ import dev.aurelium.auraskills.bukkit.region.RegionBlockListener;
 import dev.aurelium.auraskills.bukkit.region.RegionListener;
 import dev.aurelium.auraskills.bukkit.requirement.RequirementListener;
 import dev.aurelium.auraskills.bukkit.requirement.RequirementManager;
-import dev.aurelium.auraskills.bukkit.scheduler.BukkitScheduler;
 import dev.aurelium.auraskills.bukkit.stat.BukkitStatManager;
 import dev.aurelium.auraskills.bukkit.storage.BukkitStorageFactory;
 import dev.aurelium.auraskills.bukkit.trait.BukkitTraitManager;
@@ -147,7 +146,6 @@ public class AuraSkills extends JavaPlugin implements AuraSkillsPlugin {
     private LeaderboardManager leaderboardManager;
     private BukkitUiProvider uiProvider;
     private RewardManager rewardManager;
-    private BukkitScheduler scheduler;
     private StorageProvider storageProvider;
     private Slate slate;
     private MenuFileManager menuFileManager;
@@ -220,8 +218,6 @@ public class AuraSkills extends JavaPlugin implements AuraSkillsPlugin {
         sourceTypeRegistry.registerDefaults();
         itemRegistry = new BukkitItemRegistry(this);
         itemRegistry.getStorage().load();
-        // Create scheduler
-        scheduler = new BukkitScheduler(this);
         audiences = BukkitAudiences.create(this);
         eventHandler = new BukkitEventHandler();
         hookManager = new HookManager();
@@ -271,7 +267,7 @@ public class AuraSkills extends JavaPlugin implements AuraSkillsPlugin {
 
         // Stuff to be run on the first tick
         @Nullable Metrics finalMetrics = metrics;
-        scheduler.executeSync(() -> {
+        Bukkit.getGlobalRegionScheduler().execute(this, () -> {
             loadSkills(); // Load skills, stats, abilities, etc from configs
             levelManager.registerLevelers(); // Requires skills loaded
             levelManager.loadXpRequirements(); // Requires skills loaded
@@ -288,9 +284,9 @@ public class AuraSkills extends JavaPlugin implements AuraSkillsPlugin {
             // Call SkillsLoadEvent
             SkillsLoadEvent event = new SkillsLoadEvent(skillManager.getSkillValues());
             Bukkit.getPluginManager().callEvent(event);
-            scheduler.executeAsync(() -> {
+            Bukkit.getAsyncScheduler().runNow(this, scheduledTask -> ((Runnable) (() -> {
                 leaderboardManager.updateLeaderboards(); // Immediately update leaderboards
-            });
+            })).run());
             // Start other timer tasks
             leaderboardManager.startLeaderboardUpdater(); // 5 minute interval
             statManager.scheduleTemporaryModifierTask();
@@ -318,9 +314,6 @@ public class AuraSkills extends JavaPlugin implements AuraSkillsPlugin {
 
     @Override
     public void onDisable() {
-        if (scheduler != null) {
-            scheduler.shutdown();
-        }
         if (userManager != null) {
             // Save users
             for (User user : userManager.getUserMap().values()) {
@@ -628,16 +621,6 @@ public class AuraSkills extends JavaPlugin implements AuraSkillsPlugin {
     }
 
     @Override
-    public BukkitScheduler getScheduler() {
-        return scheduler;
-    }
-
-    @VisibleForTesting
-    public void setScheduler(BukkitScheduler scheduler) {
-        this.scheduler = scheduler;
-    }
-
-    @Override
     public StorageProvider getStorageProvider() {
         return storageProvider;
     }
@@ -712,14 +695,14 @@ public class AuraSkills extends JavaPlugin implements AuraSkillsPlugin {
 
     @Override
     public void runConsoleCommand(String command) {
-        scheduler.executeSync(() -> getServer().dispatchCommand(getServer().getConsoleSender(), command));
+        Bukkit.getGlobalRegionScheduler().execute(this, () -> getServer().dispatchCommand(getServer().getConsoleSender(), command));
     }
 
     @Override
     public void runPlayerCommand(User user, String command) {
         Player player = ((BukkitUser) user).getPlayer();
         if (player != null) {
-            scheduler.executeAtEntity(player, (task) -> player.performCommand(command));
+            player.getScheduler().run(this, (task) -> player.performCommand(command), null);
         }
     }
 

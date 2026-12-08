@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.commands;
 
+import org.bukkit.Bukkit;
+
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import dev.aurelium.auraskills.api.skill.Skill;
@@ -153,7 +155,7 @@ public class SkillCommand extends BaseCommand {
     }
 
     private void resetOfflinePlayer(CommandSender sender, @Nullable Skill specifiedSkill, OfflinePlayer offlinePlayer) {
-        plugin.getScheduler().executeAsync(() -> {
+        Bukkit.getAsyncScheduler().runNow(plugin, scheduledTask -> ((Runnable) (() -> {
             Locale locale = plugin.getLocale(sender);
 
             try {
@@ -202,6 +204,6 @@ public class SkillCommand extends BaseCommand {
                 sender.sendMessage(plugin.getPrefix(locale) + plugin.getMsg(ACFCoreMessage.ERROR_GENERIC_LOGGED, locale));
                 e.printStackTrace();
             }
-        });
+        })).run());
     }
 }

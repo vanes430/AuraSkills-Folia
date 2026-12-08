@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.region;
 
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.api.source.SkillSource;
 import dev.aurelium.auraskills.api.source.type.BlockXpSource;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
@@ -7,7 +9,7 @@ import dev.aurelium.auraskills.bukkit.hooks.WorldGuardHook;
 import dev.aurelium.auraskills.bukkit.source.BlockLeveler;
 import dev.aurelium.auraskills.bukkit.util.BlockFaceUtil;
 import dev.aurelium.auraskills.common.config.Option;
-import dev.aurelium.auraskills.common.scheduler.Task;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -70,9 +72,9 @@ public class RegionBlockListener implements Listener {
                 Entity entity = event.getEntity();
                 AtomicInteger counter = new AtomicInteger();
 
-                final Task[] taskHolder = new Task[1];
+                final ScheduledTask[] taskHolder = new ScheduledTask[1];
 
-                taskHolder[0] = plugin.getScheduler().timerAtEntity(entity, () -> {
+                taskHolder[0] = entity.getScheduler().runAtFixedRate(plugin, scheduledTask -> ((Runnable) (() -> {
                     Block currentBlock = entity.getLocation().getBlock();
                     if (entity.isDead() || !entity.isValid()) {
                         if (currentBlock.getType() == type) {
@@ -84,7 +86,7 @@ public class RegionBlockListener implements Listener {
                     } else if (counter.incrementAndGet() >= 200) {
                         taskHolder[0].cancel();
                     }
-                }, 50, 50, TimeUnit.MILLISECONDS);
+                })).run(), null, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(50) / 50L), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(50) / 50L));
             }
         }
     }
@@ -152,12 +154,12 @@ public class RegionBlockListener implements Listener {
         SkillSource<BlockXpSource> skillSource = blockLeveler.getSource(above, BlockXpSource.BlockTriggers.BREAK);
         BlockXpSource source = skillSource == null ? null : skillSource.source();
         if (source != null && source.requiresSupportBlock(BlockXpSource.SupportBlockType.BELOW) && regionManager.isPlacedBlock(above)) {
-            plugin.getScheduler().scheduleAtLocation(above.getLocation(), () -> {
+            Bukkit.getRegionScheduler().runDelayed(plugin, above.getLocation(), scheduledTask -> ((Runnable) (() -> {
                 // Remove if block was destroyed
                 if (blockLeveler.isDifferentSource(above, source, BlockXpSource.BlockTriggers.BREAK)) {
                     regionManager.removePlacedBlock(above);
                 }
-            }, 50, TimeUnit.MILLISECONDS);
+            })).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(50) / 50L));
         }
     }
 
@@ -168,12 +170,12 @@ public class RegionBlockListener implements Listener {
             SkillSource<BlockXpSource> skillSource = blockLeveler.getSource(checkedBlock, BlockXpSource.BlockTriggers.BREAK);
             BlockXpSource source = skillSource == null ? null : skillSource.source();
             if (source != null && source.requiresSupportBlock(BlockXpSource.SupportBlockType.SIDE) && regionManager.isPlacedBlock(checkedBlock)) {
-                plugin.getScheduler().scheduleAtLocation(checkedBlock.getLocation(), () -> {
+                Bukkit.getRegionScheduler().runDelayed(plugin, checkedBlock.getLocation(), scheduledTask -> ((Runnable) (() -> {
                     // Remove if block was destroyed
                     if (blockLeveler.isDifferentSource(checkedBlock, source, BlockXpSource.BlockTriggers.BREAK)) {
                         regionManager.removePlacedBlock(checkedBlock);
                     }
-                }, 50, TimeUnit.MILLISECONDS);
+                })).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(50) / 50L));
             }
         }
     }

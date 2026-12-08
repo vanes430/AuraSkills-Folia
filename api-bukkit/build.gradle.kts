@@ -8,6 +8,9 @@ repositories {
     maven("https://central.sonatype.com/repository/maven-snapshots/")
     maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/")
     maven("https://jitpack.io")
+    maven("https://maven.canvasmc.io/releases")
+    maven("https://repo.papermc.io/repository/maven-public/")
+    maven("https://libraries.minecraft.net/") // com.mojang transitives of canvas-api (brigadier)
 }
 
 dependencies {
@@ -17,15 +20,16 @@ dependencies {
         exclude("net.kyori", "adventure-platform-bukkit")
         exclude("net.kyori", "adventure-text-minimessage")
     }
+    api("org.spongepowered:configurate-core:4.2.0")
     // api(files("../../Slate/build/libs/Slate-1.2.7-all.jar"))
     compileOnly("org.jetbrains:annotations:24.1.0")
-    compileOnly("org.spigotmc:spigot-api:1.21.5-R0.1-SNAPSHOT")
+    compileOnly("io.canvasmc.canvas:canvas-api:26.1.2.build.+")
 }
 
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
     options.compilerArgs.addAll(listOf("-parameters", "-Xlint:-options"))
-    options.release.set(8)
+    options.release.set(25)
 }
 
 tasks {
@@ -46,7 +50,7 @@ java {
     withJavadocJar()
     withSourcesJar()
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 

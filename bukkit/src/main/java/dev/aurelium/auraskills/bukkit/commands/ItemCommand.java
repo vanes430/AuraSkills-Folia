@@ -255,7 +255,7 @@ public class ItemCommand extends BaseCommand {
                 clonedItem.setAmount(amount);
             }
 
-            plugin.getScheduler().executeAtEntity(player, (task) -> {
+            player.getScheduler().run(plugin, (task) -> {
                 ItemStack leftoverItem = ItemUtils.addItemToInventory(player, clonedItem);
 
                 String senderMsg = TextUtil.replace(plugin.getMsg(CommandMessage.ITEM_GIVE_SENDER, locale),
@@ -281,7 +281,7 @@ public class ItemCommand extends BaseCommand {
                         player.sendMessage(plugin.getPrefix(locale) + message);
                     }
                 }
-            });
+            }, null);
         } else {
             sender.sendMessage(plugin.getPrefix(locale) + TextUtil.replace(plugin.getMsg(CommandMessage.ITEM_UNREGISTER_NOT_REGISTERED, locale), "{key}", key));
         }

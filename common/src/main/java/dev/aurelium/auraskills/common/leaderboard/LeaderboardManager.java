@@ -1,8 +1,11 @@
 package dev.aurelium.auraskills.common.leaderboard;
 
+import org.bukkit.plugin.Plugin;
+
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.api.skill.Skill;
 import dev.aurelium.auraskills.common.AuraSkillsPlugin;
-import dev.aurelium.auraskills.common.scheduler.TaskRunnable;
 import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.user.UserState;
 import org.jetbrains.annotations.Nullable;
@@ -17,8 +20,8 @@ public class LeaderboardManager {
     private final LeaderboardExclusion leaderboardExclusion;
     private final Map<Skill, List<SkillValue>> skillLeaderboards;
 
-    private List<SkillValue> powerLeaderboard;
-    private List<SkillValue> averageLeaderboard;
+    private volatile List<SkillValue> powerLeaderboard;
+    private volatile List<SkillValue> averageLeaderboard;
     private volatile boolean sorting = false;
     private long previousFetchTime = 0; // The first time leaderboards sort, all users should be fetched
 
@@ -33,19 +36,16 @@ public class LeaderboardManager {
     }
 
     public void startLeaderboardUpdater() {
-        plugin.getScheduler().timerAsync(new TaskRunnable() {
-            @Override
-            public void run() {
+        Bukkit.getAsyncScheduler().runAtFixedRate((Plugin) plugin, scheduledTask -> {
                 updateLeaderboardsSync();
-            }
-        }, 5 * 60, 5 * 60, TimeUnit.SECONDS);
+            }, 5 * 60, 5 * 60, TimeUnit.SECONDS);
     }
 
     public long updateLeaderboards() {
         return updateLeaderboardsSync();
     }
 
-    private long updateLeaderboardsSync() {
+    private synchronized long updateLeaderboardsSync() {
         if (sorting) return 0;
         long start = System.currentTimeMillis();
         try {
@@ -105,13 +105,14 @@ public class LeaderboardManager {
     }
 
     public List<SkillValue> getPowerLeaderboard(int page, int numPerPage) {
+        List<SkillValue> leaderboard = powerLeaderboard;
         int from = (Math.max(page, 1) - 1) * numPerPage;
         int to = from + numPerPage;
-        return powerLeaderboard.subList(Math.min(from, powerLeaderboard.size()), Math.min(to, powerLeaderboard.size()));
+        return leaderboard.subList(Math.min(from, leaderboard.size()), Math.min(to, leaderboard.size()));
     }
 
     public void setPowerLeaderboard(List<SkillValue> leaderboard) {
-        this.powerLeaderboard = leaderboard;
+        this.powerLeaderboard = List.copyOf(leaderboard);
     }
 
     public List<SkillValue> getAverageLeaderboard() {
@@ -119,13 +120,14 @@ public class LeaderboardManager {
     }
 
     public List<SkillValue> getAverageLeaderboard(int page, int numPerPage) {
+        List<SkillValue> leaderboard = averageLeaderboard;
         int from = (Math.max(page, 1) - 1) * numPerPage;
         int to = from + numPerPage;
-        return averageLeaderboard.subList(Math.min(from, averageLeaderboard.size()), Math.min(to, averageLeaderboard.size()));
+        return leaderboard.subList(Math.min(from, leaderboard.size()), Math.min(to, leaderboard.size()));
     }
 
     public void setAverageLeaderboard(List<SkillValue> leaderboard) {
-        this.averageLeaderboard = leaderboard;
+        this.averageLeaderboard = List.copyOf(leaderboard);
     }
 
     public int getSkillRank(Skill skill, UUID id) {
@@ -142,8 +144,9 @@ public class LeaderboardManager {
     }
 
     public int getPowerRank(UUID id) {
-        for (int i = 0; i < powerLeaderboard.size(); i++) {
-            SkillValue skillValue = powerLeaderboard.get(i);
+        List<SkillValue> leaderboard = powerLeaderboard;
+        for (int i = 0; i < leaderboard.size(); i++) {
+            SkillValue skillValue = leaderboard.get(i);
             if (skillValue.id().equals(id)) {
                 return i + 1;
             }
@@ -152,8 +155,9 @@ public class LeaderboardManager {
     }
 
     public int getAverageRank(UUID id) {
-        for (int i = 0; i < averageLeaderboard.size(); i++) {
-            SkillValue skillValue = averageLeaderboard.get(i);
+        List<SkillValue> leaderboard = averageLeaderboard;
+        for (int i = 0; i < leaderboard.size(); i++) {
+            SkillValue skillValue = leaderboard.get(i);
             if (skillValue.id().equals(id)) {
                 return i + 1;
             }

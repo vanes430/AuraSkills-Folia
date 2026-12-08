@@ -52,7 +52,7 @@ public class UpdateChecker {
 
     // Consumer accepts versionNumber and versionId
     public void getVersion(final BiConsumer<Optional<String>, Optional<String>> consumer) {
-        plugin.getScheduler().executeAsync(() -> {
+        Bukkit.getAsyncScheduler().runNow(plugin, scheduledTask -> ((Runnable) (() -> {
             String loader;
             String serverName = Bukkit.getServer().getName();
             if (serverName.equalsIgnoreCase("CraftBukkit") || serverName.equalsIgnoreCase("Spigot")) {
@@ -127,7 +127,7 @@ public class UpdateChecker {
                 this.plugin.getLogger().info("Cannot look for updates: " + e.getMessage());
             }
             acceptEmpty(consumer);
-        });
+        })).run());
     }
 
     private void acceptEmpty(BiConsumer<Optional<String>, Optional<String>> consumer) {

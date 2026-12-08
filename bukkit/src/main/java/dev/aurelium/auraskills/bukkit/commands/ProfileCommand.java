@@ -47,14 +47,14 @@ public class ProfileCommand extends BaseCommand {
             User user = plugin.getUser(Bukkit.getPlayer(uuid));
             sendSkillsMessage(sender, player, uuid, user.getSkillLevelMap(), user.getSkillXpMap());
         } else { // Offline players
-            plugin.getScheduler().executeAsync(() -> {
+            Bukkit.getAsyncScheduler().runNow(plugin, scheduledTask -> ((Runnable) (() -> {
                 try {
                     UserState userState = plugin.getStorageProvider().loadState(uuid);
-                    plugin.getScheduler().executeSync(() -> sendSkillsMessage(sender, player, uuid, userState.skillLevels(), userState.skillXp()));
+                    Bukkit.getGlobalRegionScheduler().execute(plugin, () -> sendSkillsMessage(sender, player, uuid, userState.skillLevels(), userState.skillXp()));
                 } catch (Exception ignored) {
                     sender.sendMessage(manager.formatMessage(manager.getCommandIssuer(sender), MessageType.ERROR, MinecraftMessageKeys.NO_PLAYER_FOUND, "{search}", player));
                 }
-            });
+            })).run());
         }
     }
 
@@ -75,14 +75,14 @@ public class ProfileCommand extends BaseCommand {
             User user = plugin.getUser(Bukkit.getPlayer(uuid));
             sendStatsMessage(sender, player, uuid, user.getSkillLevelMap(), user.getStatModifiers());
         } else { // Offline players
-            plugin.getScheduler().executeAsync(() -> {
+            Bukkit.getAsyncScheduler().runNow(plugin, scheduledTask -> ((Runnable) (() -> {
                 try {
                     UserState userState = plugin.getStorageProvider().loadState(uuid);
-                    plugin.getScheduler().executeSync(() -> sendStatsMessage(sender, player, uuid, userState.skillLevels(), userState.statModifiers()));
+                    Bukkit.getGlobalRegionScheduler().execute(plugin, () -> sendStatsMessage(sender, player, uuid, userState.skillLevels(), userState.statModifiers()));
                 } catch (Exception ignored) {
                     sender.sendMessage(manager.formatMessage(manager.getCommandIssuer(sender), MessageType.ERROR, MinecraftMessageKeys.NO_PLAYER_FOUND, "{search}", player));
                 }
-            });
+            })).run());
         }
     }
 

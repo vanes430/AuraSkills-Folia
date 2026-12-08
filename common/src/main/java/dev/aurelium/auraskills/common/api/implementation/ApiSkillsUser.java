@@ -1,5 +1,9 @@
 package dev.aurelium.auraskills.common.api.implementation;
 
+import org.bukkit.plugin.Plugin;
+
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.api.ability.Ability;
 import dev.aurelium.auraskills.api.mana.ManaAbility;
 import dev.aurelium.auraskills.api.skill.Multiplier;
@@ -285,7 +289,7 @@ public class ApiSkillsUser implements SkillsUser {
     @Override
     public CompletableFuture<Boolean> save(boolean removeFromMemory) {
         CompletableFuture<Boolean> future = new CompletableFuture<>();
-        plugin.getScheduler().executeAsync(() -> {
+        Bukkit.getAsyncScheduler().runNow((Plugin) plugin, scheduledTask -> ((Runnable) (() -> {
             try {
                 plugin.getStorageProvider().saveSafely(user);
                 if (removeFromMemory) {
@@ -296,7 +300,7 @@ public class ApiSkillsUser implements SkillsUser {
                 e.printStackTrace();
                 future.complete(false);
             }
-        });
+        })).run());
         return future;
     }
 

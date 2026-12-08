@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.commands;
 
+import org.bukkit.Bukkit;
+
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.CommandIssuer;
 import co.aikar.commands.annotation.CommandAlias;
@@ -37,7 +39,7 @@ public class BackupCommand extends BaseCommand {
         issuer.sendMessage(plugin.getPrefix(locale) + plugin.getMsg(CommandMessage.BACKUP_SAVE_SAVING, locale));
 
         CompletableFuture<File> future = backupProvider.saveBackupAsync(true);
-        future.whenComplete((file, exception) -> plugin.getScheduler().executeSync(() -> {
+        future.whenComplete((file, exception) -> Bukkit.getGlobalRegionScheduler().execute(plugin, () -> {
             if (file != null) {
                 MessageBuilder.create(plugin).locale(locale).prefix().message(CommandMessage.BACKUP_SAVE_SAVED,
                         "type", plugin.getStorageProvider().getClass().getSimpleName(),
@@ -88,12 +90,12 @@ public class BackupCommand extends BaseCommand {
         plugin.getBackupProvider().loadBackupAsync(file, () -> {
             long end = System.currentTimeMillis();
 
-            plugin.getScheduler().executeSync(() -> {
+            Bukkit.getGlobalRegionScheduler().execute(plugin, () -> {
                 MessageBuilder.create(plugin).locale(locale).prefix().message(CommandMessage.BACKUP_LOAD_LOADED).send(issuer);
                 issuer.sendMessage("Loaded backup in " + (end - start) + "ms");
             });
         }, e -> {
-            plugin.getScheduler().executeSync(() ->
+            Bukkit.getGlobalRegionScheduler().execute(plugin, () ->
                     issuer.sendMessage(plugin.getPrefix(locale) + TextUtil.replace(plugin.getMsg(CommandMessage.BACKUP_LOAD_ERROR, locale),
                             "{error}", e.getMessage())));
             e.printStackTrace();

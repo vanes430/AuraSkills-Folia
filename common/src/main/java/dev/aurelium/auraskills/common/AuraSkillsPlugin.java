@@ -24,7 +24,6 @@ import dev.aurelium.auraskills.common.modifier.ModifierManager;
 import dev.aurelium.auraskills.common.ref.PlayerRef;
 import dev.aurelium.auraskills.common.region.WorldManager;
 import dev.aurelium.auraskills.common.reward.RewardManager;
-import dev.aurelium.auraskills.common.scheduler.Scheduler;
 import dev.aurelium.auraskills.common.skill.SkillManager;
 import dev.aurelium.auraskills.common.skill.SkillRegistry;
 import dev.aurelium.auraskills.common.source.SourceTypeRegistry;
@@ -91,8 +90,6 @@ public interface AuraSkillsPlugin {
     UiProvider getUiProvider();
 
     RewardManager getRewardManager();
-
-    Scheduler getScheduler();
 
     StorageProvider getStorageProvider();
 

@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.hooks;
 
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.common.hooks.Hook;
 import eu.decentsoftware.holograms.api.DHAPI;
@@ -28,7 +30,7 @@ public class DecentHologramsHook extends HologramsHook {
     }
 
     public void deleteHologram(Hologram dh) {
-        plugin.getScheduler().scheduleAtLocation(dh.getLocation(), dh::delete, 30L * 50L, TimeUnit.MILLISECONDS);
+        Bukkit.getRegionScheduler().runDelayed(plugin, dh.getLocation(), scheduledTask -> ((Runnable) (dh::delete)).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(30L * 50L) / 50L));
     }
 
     @Override

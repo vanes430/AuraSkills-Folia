@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.source;
 
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.api.skill.Skill;
 import dev.aurelium.auraskills.api.source.SkillSource;
 import dev.aurelium.auraskills.api.source.XpSource;
@@ -156,13 +158,13 @@ public class BlockLeveler extends SourceLeveler {
 
         Material materialBefore = block.getType();
         if (source.getAfterStates() != null) {
-            plugin.getScheduler().scheduleAtLocation(block.getLocation(), () -> {
+            Bukkit.getRegionScheduler().runDelayed(plugin, block.getLocation(), scheduledTask -> ((Runnable) (() -> {
                 // Checks that the block after one tick is the same material and matches the after_state/after_states
                 if (materialBefore == block.getType() && matchesStates(block, source.getAfterStates())) {
                     plugin.getLevelManager().addXp(user, skill, source, source.getXp() * multiplier);
                     applyBlockLuck(skill, player, user, block, source);
                 }
-            }, 50, TimeUnit.MILLISECONDS);
+            })).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(50) / 50L));
         } else { // Handle sources without after_state/after_states
             plugin.getLevelManager().addXp(user, skill, source, source.getXp() * multiplier);
             applyBlockLuck(skill, player, user, block, source);

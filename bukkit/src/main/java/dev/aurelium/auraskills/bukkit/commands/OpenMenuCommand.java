@@ -70,7 +70,7 @@ public class OpenMenuCommand extends BaseCommand {
 
     private void openMenuLogError(CommandSender sender, String menuName, Player target, @Nullable JsonArg properties, int page) {
         Locale locale = plugin.getLocale(sender);
-        plugin.getScheduler().executeAtEntity(target, task -> {
+        target.getScheduler().run(plugin, task -> {
             try {
                 plugin.getSlate().openMenuUnchecked(target, menuName, getProperties(target, menuName, properties), page);
             } catch (Exception e) {
@@ -80,7 +80,7 @@ public class OpenMenuCommand extends BaseCommand {
                 sender.sendMessage(errorMsg);
                 e.printStackTrace();
             }
-        });
+        }, null);
     }
 
     private Map<String, Object> getProperties(Player player, String menuName, @Nullable JsonArg propString) {

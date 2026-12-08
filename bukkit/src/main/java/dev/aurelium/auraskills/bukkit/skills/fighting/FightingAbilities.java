@@ -1,5 +1,7 @@
 package dev.aurelium.auraskills.bukkit.skills.fighting;
 
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.api.ability.Abilities;
 import dev.aurelium.auraskills.api.ability.Ability;
 import dev.aurelium.auraskills.api.damage.DamageModifier;
@@ -11,7 +13,7 @@ import dev.aurelium.auraskills.bukkit.ability.BukkitAbilityImpl;
 import dev.aurelium.auraskills.bukkit.util.CompatUtil;
 import dev.aurelium.auraskills.common.ability.AbilityData;
 import dev.aurelium.auraskills.common.message.type.AbilityMessage;
-import dev.aurelium.auraskills.common.scheduler.Task;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.util.text.TextUtil;
 import org.bukkit.*;
@@ -96,13 +98,13 @@ public class FightingAbilities extends BukkitAbilityImpl {
         int id = abilityData.getInt("counter");
         // Schedules metadata removal
         long cooldown = ability.optionInt("cooldown_ticks", 6000);
-        plugin.getScheduler().scheduleAtEntity(player, () -> {
+        player.getScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> {
             if (user.getAbilityData(ability).containsKey("counter")) {
                 if (user.getAbilityData(ability).getInt("counter") == id) {
                     player.removeMetadata("AureliumSkills-FirstStrike", plugin);
                 }
             }
-        }, cooldown * 50, TimeUnit.MILLISECONDS);
+        })).run(), null, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(cooldown * 50) / 50L));
 
         double modifier = getValue(ability, user) / 100;
         return new DamageModifier(modifier, DamageModifier.Operation.ADD_COMBINED);
@@ -188,11 +190,11 @@ public class FightingAbilities extends BukkitAbilityImpl {
 
     private void scheduleBleedTicks(LivingEntity entity, User user, Ability ability) {
         // Schedules bleed ticks
-        final AtomicReference<Task> taskRef = new AtomicReference<>();
+        final AtomicReference<ScheduledTask> taskRef = new AtomicReference<>();
 
-        Task task = plugin.getScheduler().timerAtEntity(entity, () -> {
+        ScheduledTask task = entity.getScheduler().runAtFixedRate(plugin, scheduledTask -> ((Runnable) (() -> {
             if (!entity.isValid()) { // Stop if entity died/transformed
-                Task t = taskRef.get();
+                ScheduledTask t = taskRef.get();
                 if (t != null) {
                     t.cancel();
                 }
@@ -237,11 +239,11 @@ public class FightingAbilities extends BukkitAbilityImpl {
                     plugin.getAbilityManager().sendMessage(player, plugin.getMsg(AbilityMessage.BLEED_STOP, locale));
                 }
             }
-            Task t = taskRef.get();
+            ScheduledTask t = taskRef.get();
             if (t != null) {
                 t.cancel();
             }
-        }, 40 * 50L, ability.optionInt("tick_period", 40) * 50L, TimeUnit.MILLISECONDS);
+        })).run(), null, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(40 * 50L) / 50L), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(ability.optionInt("tick_period", 40) * 50L) / 50L));
 
         taskRef.set(task);
     }
@@ -313,8 +315,7 @@ public class FightingAbilities extends BukkitAbilityImpl {
 
         Vector velBefore = player.getVelocity();
         // Disable knockback
-        plugin.getScheduler().scheduleAtEntity(player, () -> player.setVelocity(velBefore),
-                50, TimeUnit.MILLISECONDS);
+        player.getScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> player.setVelocity(velBefore))).run(), null, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(50) / 50L));
 
         return new DamageModifier((1 - value / 100) - 1, DamageModifier.Operation.MULTIPLY);
     }
@@ -333,10 +334,10 @@ public class FightingAbilities extends BukkitAbilityImpl {
     }
 
     private void scheduleUnready(User user) {
-        plugin.getScheduler().scheduleSync(() -> {
+        Bukkit.getGlobalRegionScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> {
             user.getMetadata().remove(parryKey);
             user.getMetadata().remove(parryVector);
-        }, Abilities.PARRY.optionInt("time_ms", 250), TimeUnit.MILLISECONDS);
+        })).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(Abilities.PARRY.optionInt("time_ms", 250)) / 50L));
     }
 
 }

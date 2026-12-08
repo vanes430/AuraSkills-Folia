@@ -56,15 +56,15 @@ public class AntiAfkCommand extends BaseCommand {
 
             if (user.getStoredAntiAfkLogs().isEmpty()) {
                 // Load if stored logs have not been loaded
-                plugin.getScheduler().executeAsync(() -> {
+                Bukkit.getAsyncScheduler().runNow(plugin, scheduledTask -> ((Runnable) (() -> {
                     List<AntiAfkLog> loaded = plugin.getStorageProvider().loadAntiAfkLogs(offlinePlayer.getUniqueId());
                     user.setStoredAntiAfkLogs(new ArrayList<>(loaded)); // Set loaded into User cache
                     loaded.addAll(user.getSessionAntiAfkLogs()); // Add the logs created this session to the stored logs
                     List<AntiAfkLog> logs = getMostRecent(loaded, offset, perPage);
 
                     // Send message back on main thread
-                    plugin.getScheduler().executeSync(() -> sendLogsMessage(sender, offlinePlayer, logs, page, perPage, loaded.size()));
-                });
+                    Bukkit.getGlobalRegionScheduler().execute(plugin, () -> sendLogsMessage(sender, offlinePlayer, logs, page, perPage, loaded.size()));
+                })).run());
             } else {
                 List<AntiAfkLog> allLogs = user.getStoredAntiAfkLogs().get();
                 allLogs.addAll(user.getSessionAntiAfkLogs());
@@ -75,13 +75,13 @@ public class AntiAfkCommand extends BaseCommand {
             }
         } else {
             // Load logs from storage async for offline users
-            plugin.getScheduler().executeAsync(() -> {
+            Bukkit.getAsyncScheduler().runNow(plugin, scheduledTask -> ((Runnable) (() -> {
                 List<AntiAfkLog> loaded = plugin.getStorageProvider().loadAntiAfkLogs(offlinePlayer.getUniqueId());
                 List<AntiAfkLog> logs = getMostRecent(loaded, offset, perPage);
 
                 // Send message back on main thread
-                plugin.getScheduler().executeSync(() -> sendLogsMessage(sender, offlinePlayer, logs, page, perPage, loaded.size()));
-            });
+                Bukkit.getGlobalRegionScheduler().execute(plugin, () -> sendLogsMessage(sender, offlinePlayer, logs, page, perPage, loaded.size()));
+            })).run());
         }
     }
 

@@ -9,7 +9,6 @@ import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.bukkit.ability.BukkitAbilityImpl;
 import dev.aurelium.auraskills.bukkit.user.BukkitUser;
 import dev.aurelium.auraskills.bukkit.util.VersionUtils;
-import dev.aurelium.auraskills.common.scheduler.TaskRunnable;
 import dev.aurelium.auraskills.common.user.User;
 import org.bukkit.Bukkit;
 import org.bukkit.enchantments.Enchantment;
@@ -91,17 +90,16 @@ public class EnchantingAbilities extends BukkitAbilityImpl {
     private void enchantedStrength() {
         var ability = Abilities.ENCHANTED_STRENGTH;
         String modifierName = "AbilityModifier-EnchantedStrength";
-        var task = new TaskRunnable() {
-            @Override
-            public void run() {
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, scheduledTask -> {
                 if (isDisabled(ability)) return;
 
                 for (Player player : Bukkit.getOnlinePlayers()) {
+player.getScheduler().run(plugin, entityTask -> {
                     User user = plugin.getUser(player);
 
                     ItemStack item = player.getInventory().getItemInMainHand();
                     if (!item.getEnchantments().isEmpty()) {
-                        if (failsChecks(player, ability)) continue;
+                        if (failsChecks(player, ability)) return;
 
                         // Apply modifier
                         double strengthPerType = getValue(ability, user);
@@ -119,10 +117,9 @@ public class EnchantingAbilities extends BukkitAbilityImpl {
                     } else {
                         user.removeStatModifier(modifierName);
                     }
-                }
-            }
-        };
-        plugin.getScheduler().timerSync(task, 50, 10 * 50, TimeUnit.MILLISECONDS);
+                }, null);
+}
+            }, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(50) / 50L), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(10 * 50) / 50L));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)

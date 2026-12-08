@@ -130,7 +130,7 @@ public class DefenseAbilities extends BukkitAbilityImpl {
         if (item.getEnchantmentLevel(Enchantment.FIRE_ASPECT) > 0) {
             double chance = getValue(ability, user) / 100;
             if (rand.nextDouble() < chance) {
-                plugin.getScheduler().scheduleAtEntity(player, () -> player.setFireTicks(0), 50, TimeUnit.MILLISECONDS);
+                player.getScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> player.setFireTicks(0))).run(), null, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(50) / 50L));
             }
         }
     }

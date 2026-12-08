@@ -4,7 +4,6 @@ import com.google.common.collect.Sets;
 import dev.aurelium.auraskills.api.stat.ReloadableIdentifier;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.common.config.Option;
-import dev.aurelium.auraskills.common.scheduler.TaskRunnable;
 import dev.aurelium.auraskills.common.user.User;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -31,18 +30,16 @@ public class ItemListener implements Listener {
     }
 
     public void scheduleTask() {
-        var task = new TaskRunnable() {
-            @Override
-            public void run() {
-                for (Player player : Bukkit.getOnlinePlayers()) {
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, scheduledTask -> {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                player.getScheduler().run(plugin, entityTask -> {
                     // Gets stored and held items
                     ItemStack held = player.getInventory().getItemInMainHand();
 
                     stateManager.changeItemInSlot(plugin.getUser(player), player, held, EquipmentSlot.HAND);
-                }
+                }, null);
             }
-        };
-        plugin.getScheduler().timerSync(task, 0L, plugin.configInt(Option.MODIFIER_ITEM_CHECK_PERIOD) * 50L, TimeUnit.MILLISECONDS);
+        }, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(0L) / 50L), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(plugin.configInt(Option.MODIFIER_ITEM_CHECK_PERIOD) * 50L) / 50L));
         scheduleOffHandTask();
     }
 
@@ -81,21 +78,19 @@ public class ItemListener implements Listener {
     }
 
     public void scheduleOffHandTask() {
-        var task = new TaskRunnable() {
-            @Override
-            public void run() {
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, scheduledTask -> {
                 if (!plugin.configBoolean(Option.MODIFIER_ITEM_ENABLE_OFF_HAND)) {
                     return;
                 }
                 for (Player player : Bukkit.getOnlinePlayers()) {
+player.getScheduler().run(plugin, entityTask -> {
                     // Gets stored and held items
                     ItemStack held = player.getInventory().getItemInOffHand();
 
                     stateManager.changeItemInSlot(plugin.getUser(player), player, held, EquipmentSlot.OFF_HAND);
-                }
-            }
-        };
-        plugin.getScheduler().timerSync(task, 0L, plugin.configInt(Option.MODIFIER_ITEM_CHECK_PERIOD) * 50L, TimeUnit.MILLISECONDS);
+                }, null);
+}
+            }, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(0L) / 50L), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(plugin.configInt(Option.MODIFIER_ITEM_CHECK_PERIOD) * 50L) / 50L));
     }
 
 }

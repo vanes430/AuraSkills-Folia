@@ -1,5 +1,9 @@
 package dev.aurelium.auraskills.common.api.implementation;
 
+import org.bukkit.plugin.Plugin;
+
+import org.bukkit.Bukkit;
+
 import dev.aurelium.auraskills.api.user.SkillsUser;
 import dev.aurelium.auraskills.api.user.UserManager;
 import dev.aurelium.auraskills.common.AuraSkillsPlugin;
@@ -32,7 +36,7 @@ public class ApiUserManager implements UserManager {
         if (onlineUser != null) {
             future.complete(new ApiSkillsUser(onlineUser));
         } else {
-            plugin.getScheduler().executeAsync(() -> {
+            Bukkit.getAsyncScheduler().runNow((Plugin) plugin, scheduledTask -> ((Runnable) (() -> {
                 try {
                     plugin.getStorageProvider().load(playerId, null);
                     User loadedUser = plugin.getUserManager().getUser(playerId);
@@ -45,7 +49,7 @@ public class ApiUserManager implements UserManager {
                     future.complete(new OfflineSkillsUser(plugin, playerId));
                     e.printStackTrace();
                 }
-            });
+            })).run());
         }
         return future;
     }

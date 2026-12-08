@@ -6,7 +6,6 @@ import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.bukkit.user.BukkitUser;
 import dev.aurelium.auraskills.common.config.Option;
 import dev.aurelium.auraskills.common.mana.ManaAbilityData;
-import dev.aurelium.auraskills.common.scheduler.TaskRunnable;
 import dev.aurelium.auraskills.common.user.User;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -26,45 +25,47 @@ public class TimerCountdown {
 
     public void startCountdown() {
         // Count cooldown by period every period ticks
-        plugin.getScheduler().timerSync(new TaskRunnable() {
-            @Override
-            public void run() {
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, scheduledTask -> {
                 countCooldown();
-            }
-        }, 0, period * 50L, TimeUnit.MILLISECONDS);
+            }, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(0) / 50L), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(period * 50L) / 50L));
         // Count error timer by 1 every second
-        plugin.getScheduler().timerSync(new TaskRunnable() {
-            @Override
-            public void run() {
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, scheduledTask -> {
                 countErrorTimer();
-            }
-        }, 0, 1, TimeUnit.SECONDS);
+            }, Math.max(1L, (TimeUnit.SECONDS).toMillis(0) / 50L), Math.max(1L, (TimeUnit.SECONDS).toMillis(1) / 50L));
     }
 
     private void countCooldown() {
         for (User user : plugin.getUserManager().getOnlineUsers()) {
-            for (ManaAbilityData data : user.getManaAbilityDataMap().values()) {
-                int cooldown = data.getCooldown();
-                if (cooldown > period) {
-                    data.setCooldown(cooldown - period);
-                } else if (cooldown > 0) {
-                    // Cooldown is less than or equal to period
-                    data.setCooldown(0);
+            Player player = ((BukkitUser) user).getPlayer();
+            if (player == null) continue;
+            player.getScheduler().run(plugin, entityTask -> {
+                for (ManaAbilityData data : user.getManaAbilityDataMap().values()) {
+                    int cooldown = data.getCooldown();
+                    if (cooldown > period) {
+                        data.setCooldown(cooldown - period);
+                    } else if (cooldown > 0) {
+                        // Cooldown is less than or equal to period
+                        data.setCooldown(0);
 
-                    callRefreshEvent(user, data.getManaAbility());
+                        callRefreshEvent(user, data.getManaAbility());
+                    }
                 }
-            }
+            }, null);
         }
     }
 
     private void countErrorTimer() {
         for (User user : plugin.getUserManager().getOnlineUsers()) {
-            for (ManaAbilityData data : user.getManaAbilityDataMap().values()) {
-                int errorTimer = data.getErrorTimer();
-                if (errorTimer > 0) {
-                    data.setErrorTimer(errorTimer - 1);
+            Player player = ((BukkitUser) user).getPlayer();
+            if (player == null) continue;
+            player.getScheduler().run(plugin, entityTask -> {
+                for (ManaAbilityData data : user.getManaAbilityDataMap().values()) {
+                    int errorTimer = data.getErrorTimer();
+                    if (errorTimer > 0) {
+                        data.setErrorTimer(errorTimer - 1);
+                    }
                 }
-            }
+            }, null);
         }
     }
 

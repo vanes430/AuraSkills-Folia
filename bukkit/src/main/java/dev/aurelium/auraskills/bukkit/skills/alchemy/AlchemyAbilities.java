@@ -14,7 +14,6 @@ import dev.aurelium.auraskills.bukkit.util.AttributeCompat;
 import dev.aurelium.auraskills.bukkit.util.CompatUtil;
 import dev.aurelium.auraskills.bukkit.util.PotionUtil;
 import dev.aurelium.auraskills.common.message.type.AbilityMessage;
-import dev.aurelium.auraskills.common.scheduler.TaskRunnable;
 import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.util.text.TextUtil;
 import org.bukkit.Bukkit;
@@ -80,7 +79,7 @@ public class AlchemyAbilities extends BukkitAbilityImpl {
     private void updateBrewingStand(BrewEvent event, BrewerInventory inventory, User user, Locale locale) {
         var ability = Abilities.ALCHEMIST;
 
-        plugin.getScheduler().scheduleAtLocation(event.getBlock().getLocation(), () -> {
+        Bukkit.getRegionScheduler().runDelayed(plugin, event.getBlock().getLocation(), scheduledTask -> ((Runnable) (() -> {
             ItemStack[] contents = inventory.getContents();
             double multiplier = 1 + (getValue(ability, user) / 100);
             for (int i = 0; i < contents.length; i++) {
@@ -92,7 +91,7 @@ public class AlchemyAbilities extends BukkitAbilityImpl {
                 }
             }
             inventory.setContents(contents);
-        }, 50, TimeUnit.MILLISECONDS);
+        })).run(), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(50) / 50L));
     }
 
     private boolean isApplicablePotion(PotionType potionType) {
@@ -313,16 +312,15 @@ public class AlchemyAbilities extends BukkitAbilityImpl {
 
     private void wiseEffect() {
         var ability = Abilities.WISE_EFFECT;
-        var task = new TaskRunnable() {
-            @Override
-            public void run() {
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, scheduledTask -> {
                 if (isDisabled(ability)) return;
 
                 for (Player player : Bukkit.getOnlinePlayers()) {
+player.getScheduler().run(plugin, entityTask -> {
                     User user = plugin.getUser(player);
 
                     if (!player.getActivePotionEffects().isEmpty()) {
-                        if (failsChecks(player, ability)) continue;
+                        if (failsChecks(player, ability)) return;
                         // Get unique active potion effects
                         Set<PotionEffectType> uniqueTypesSet = new HashSet<>();
                         for (PotionEffect potionEffect : player.getActivePotionEffects()) {
@@ -339,10 +337,9 @@ public class AlchemyAbilities extends BukkitAbilityImpl {
                     } else {
                         user.removeStatModifier("AbilityModifier-WiseEffect", true);
                     }
-                }
-            }
-        };
-        plugin.getScheduler().timerSync(task, 50, 10 * 50, TimeUnit.MILLISECONDS);
+                }, null);
+}
+            }, Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(50) / 50L), Math.max(1L, (TimeUnit.MILLISECONDS).toMillis(10 * 50) / 50L));
     }
 
     @EventHandler

@@ -79,10 +79,10 @@ public class HealingAbilities extends BukkitAbilityImpl {
                             "{value_2}", NumberUtil.format1(regenerationBonus)));
         }
 
-        plugin.getScheduler().scheduleAtEntity(player, () -> {
+        player.getScheduler().runDelayed(plugin, scheduledTask -> ((Runnable) (() -> {
             user.removeStatModifier(REVIVAL_HEALTH_MODIFIER_NAME);
             user.removeStatModifier(REVIVAL_REGEN_MODIFIER_NAME);
-        }, 30, TimeUnit.SECONDS);
+        })).run(), null, Math.max(1L, (TimeUnit.SECONDS).toMillis(30) / 50L));
     }
 
     @EventHandler(priority = EventPriority.LOW)

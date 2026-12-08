@@ -2,7 +2,6 @@ package dev.aurelium.auraskills.bukkit.leaderboard;
 
 import dev.aurelium.auraskills.api.skill.Skill;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
-import dev.aurelium.auraskills.bukkit.SyncOnlyScheduler;
 import dev.aurelium.auraskills.bukkit.user.BukkitUser;
 import dev.aurelium.auraskills.common.leaderboard.LeaderboardManager;
 import dev.aurelium.auraskills.common.leaderboard.SkillValue;
@@ -139,8 +138,7 @@ public class LeaderboardManagerTest {
     }
 
     @Test
-    void testOfflineUsers() {
-        plugin.setScheduler(new SyncOnlyScheduler(plugin));
+    void testOfflineUsers() throws Exception {
 
         UUID uuid = UUID.fromString("4954374f-e6c8-4c0d-b5fb-686cde397d8d");
         copyResourceToTemp("userdata/" + uuid + ".yml", plugin);
@@ -149,6 +147,13 @@ public class LeaderboardManagerTest {
         server.addPlayer(player);
 
         server.getScheduler().performOneTick();
+        // Async user loading runs on the async scheduler under MockBukkit;
+        // tick and wait briefly until the join has been processed.
+        long deadline = System.currentTimeMillis() + 5000;
+        while (!plugin.getUserManager().hasUser(uuid) && System.currentTimeMillis() < deadline) {
+            server.getScheduler().performTicks(1);
+            Thread.sleep(10);
+        }
 
         assertTrue(plugin.getUserManager().hasUser(uuid));
 
