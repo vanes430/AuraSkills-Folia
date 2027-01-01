@@ -15,13 +15,13 @@ repositories {
 
 dependencies {
     api(project(":api"))
-    api("dev.aurelium:slate:1.2.7") {
+    api("dev.aurelium:slate:1.2.8") {
         exclude("org.spongepowered", "configurate-yaml")
         exclude("net.kyori", "adventure-platform-bukkit")
         exclude("net.kyori", "adventure-text-minimessage")
     }
     api("org.spongepowered:configurate-core:4.2.0")
-    // api(files("../../Slate/build/libs/Slate-1.2.7-all.jar"))
+    // api(files("../../Slate/build/libs/Slate-1.2.8-all.jar"))
     compileOnly("org.jetbrains:annotations:24.1.0")
     compileOnly("io.canvasmc.canvas:canvas-api:26.1.2.build.+")
 }

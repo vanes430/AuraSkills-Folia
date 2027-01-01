@@ -170,7 +170,6 @@ public abstract class RegionManager {
                     }
                 }
             } else {
-                plugin.logger().severe("Compound tag size: " + compoundTag.size());
                 NBTUtil.write(namedTag, file);
             }
             saved = true;

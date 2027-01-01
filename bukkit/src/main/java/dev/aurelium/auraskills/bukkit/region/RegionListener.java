@@ -3,7 +3,6 @@ package dev.aurelium.auraskills.bukkit.region;
 import org.bukkit.Bukkit;
 
 import dev.aurelium.auraskills.bukkit.AuraSkills;
-import dev.aurelium.auraskills.common.region.Region;
 import dev.aurelium.auraskills.common.region.RegionCoordinate;
 import org.bukkit.Chunk;
 import org.bukkit.event.EventHandler;
